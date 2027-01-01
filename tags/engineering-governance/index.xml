@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Engineering Governance on Jamie&#39;s Blog</title>
+    <link>http://akjamie.github.io/tags/engineering-governance/</link>
+    <description>Recent content in Engineering Governance on Jamie&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://akjamie.github.io/tags/engineering-governance/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code</title>
+      <link>http://akjamie.github.io/post/2027-01-01-dogfooding-agentic-sdlc-lessons/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/post/2027-01-01-dogfooding-agentic-sdlc-lessons/</guid>
+      <description>&lt;h1 id=&#34;dogfooding-agentic-sdlc-why-a-28-minute-ai-pipeline-spent-82-seconds-writing-code&#34;&gt;Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code&lt;/h1&gt;&#xA;&lt;p&gt;In late 2026, I wrote three posts explaining &lt;a href=&#34;https://github.com/akjamie/agentic-sdlc&#34;&gt;&lt;code&gt;agentic-sdlc&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;asdlc&lt;/code&gt;), a CLI tool I built to manage AI coding agents using specs, risk levels, automated checks, and separate code reviews.&lt;/p&gt;&#xA;&lt;p&gt;A design always looks clean on paper. Using it every day on a real full-stack project—a 2v2 online Guandan card game (&lt;code&gt;rules&lt;/code&gt;, &lt;code&gt;bot&lt;/code&gt;, &lt;code&gt;server&lt;/code&gt;, &lt;code&gt;web&lt;/code&gt;)—was much harder. Several times when &lt;code&gt;asdlc&lt;/code&gt; felt too slow, I stopped waiting and wrote the code directly in Antigravity. I also decided &lt;strong&gt;not&lt;/strong&gt; to build the container pipeline I designed in &lt;a href=&#34;http://akjamie.github.io/post/2026-11-03-autonomous-container-pipeline/&#34;&gt;Part 3&lt;/a&gt;.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

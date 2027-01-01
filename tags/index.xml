@@ -6,20 +6,104 @@
     <description>Recent content in Tags on Jamie&#39;s Blog</description>
     <generator>Hugo</generator>
     <language>en-us</language>
-    <lastBuildDate>Tue, 03 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
     <atom:link href="http://akjamie.github.io/tags/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Agentic SDLC</title>
       <link>http://akjamie.github.io/tags/agentic-sdlc/</link>
-      <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
       <guid>http://akjamie.github.io/tags/agentic-sdlc/</guid>
       <description></description>
     </item>
     <item>
       <title>AI Agents</title>
       <link>http://akjamie.github.io/tags/ai-agents/</link>
-      <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
       <guid>http://akjamie.github.io/tags/ai-agents/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Bot Tuning</title>
+      <link>http://akjamie.github.io/tags/bot-tuning/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/bot-tuning/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Code Review</title>
+      <link>http://akjamie.github.io/tags/code-review/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/code-review/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Deterministic Testing</title>
+      <link>http://akjamie.github.io/tags/deterministic-testing/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/deterministic-testing/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Engineering</title>
+      <link>http://akjamie.github.io/tags/engineering/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/engineering/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Engineering Governance</title>
+      <link>http://akjamie.github.io/tags/engineering-governance/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/engineering-governance/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Engineering Leadership</title>
+      <link>http://akjamie.github.io/tags/engineering-leadership/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/engineering-leadership/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Eval Loop</title>
+      <link>http://akjamie.github.io/tags/eval-loop/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/eval-loop/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Evaluation</title>
+      <link>http://akjamie.github.io/tags/evaluation/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/evaluation/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Game Bot</title>
+      <link>http://akjamie.github.io/tags/game-bot/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/game-bot/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Governance</title>
+      <link>http://akjamie.github.io/tags/governance/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/governance/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Postmortem</title>
+      <link>http://akjamie.github.io/tags/postmortem/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/postmortem/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>SDD</title>
+      <link>http://akjamie.github.io/tags/sdd/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/tags/sdd/</guid>
       <description></description>
     </item>
     <item>
@@ -55,13 +139,6 @@
       <link>http://akjamie.github.io/tags/anthropic/</link>
       <pubDate>Mon, 02 Nov 2026 00:00:00 +0000</pubDate>
       <guid>http://akjamie.github.io/tags/anthropic/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Code Review</title>
-      <link>http://akjamie.github.io/tags/code-review/</link>
-      <pubDate>Mon, 02 Nov 2026 00:00:00 +0000</pubDate>
-      <guid>http://akjamie.github.io/tags/code-review/</guid>
       <description></description>
     </item>
     <item>
@@ -111,13 +188,6 @@
       <link>http://akjamie.github.io/tags/agents/</link>
       <pubDate>Sun, 23 Aug 2026 00:00:00 +0000</pubDate>
       <guid>http://akjamie.github.io/tags/agents/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Evaluation</title>
-      <link>http://akjamie.github.io/tags/evaluation/</link>
-      <pubDate>Sun, 23 Aug 2026 00:00:00 +0000</pubDate>
-      <guid>http://akjamie.github.io/tags/evaluation/</guid>
       <description></description>
     </item>
     <item>
@@ -433,13 +503,6 @@
       <link>http://akjamie.github.io/tags/transformer/</link>
       <pubDate>Wed, 25 Feb 2026 00:00:00 +0000</pubDate>
       <guid>http://akjamie.github.io/tags/transformer/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Engineering Leadership</title>
-      <link>http://akjamie.github.io/tags/engineering-leadership/</link>
-      <pubDate>Mon, 23 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>http://akjamie.github.io/tags/engineering-leadership/</guid>
       <description></description>
     </item>
     <item>

@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    
+    <script>
+    (function() {
+        
+        
+        const autoTheme = false;
+        if (autoTheme) {
+            document.documentElement.setAttribute('data-auto-theme', 'true');
+        }
+
+        const theme = localStorage.getItem('cleanwhite-theme') ||
+                      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+    })();
+    </script>
+
+    
+    <meta property="og:site_name" content="Jamie&#39;s Blog">
+    <meta property="og:type" content="article">
+
+    
+    <meta property="og:image" content="http://akjamie.github.io//img/ai-01.jpg">
+    <meta property="twitter:image" content="http://akjamie.github.io//img/ai-01.jpg" />
+    
+
+    
+    <meta name="title" content="When Models Build SDD Inside, What Is Left for an External Governance Harness?" />
+    <meta property="og:title" content="When Models Build SDD Inside, What Is Left for an External Governance Harness?" />
+    <meta property="twitter:title" content="When Models Build SDD Inside, What Is Left for an External Governance Harness?" />
+    
+
+    
+    <meta name="description" content="An honest look at which parts of Spec-Driven Development modern models and IDE agents already handle—and the three safety problems an external harness still needs to solve.">
+    <meta property="og:description" content="An honest look at which parts of Spec-Driven Development modern models and IDE agents already handle—and the three safety problems an external harness still needs to solve." />
+    <meta property="twitter:description" content="An honest look at which parts of Spec-Driven Development modern models and IDE agents already handle—and the three safety problems an external harness still needs to solve." />
+    
+
+    <meta property="og:url" content="http://akjamie.github.io/post/2027-01-01-governance-harness-when-models-internalize-sdd/" />
+
+    
+    <meta property="twitter:card" content="summary" />
+    
+    
+
+    <meta name="keyword"  content="
+&#34;Jamie Zhang, blog, personal website, internet, Web, cloud native, Kubernetes, microservices, Microservice&#34;">
+    <link rel="shortcut icon" href="/img/favicon.ico">
+
+    <title>When Models Build SDD Inside, What Is Left for an External Governance Harness? | The curious developer&#39;s ODYSSEY</title>
+
+    <link rel="canonical" href="/post/2027-01-01-governance-harness-when-models-internalize-sdd/">
+
+    
+
+    
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+
+    
+    <link rel="stylesheet" href="/css/hugo-theme-cleanwhite.css">
+
+    
+    <link rel="stylesheet" href="/css/theme-variables.css">
+
+    
+    <link rel="stylesheet" href="/css/zanshang.min.css">
+
+    
+    <link rel="stylesheet" href="/css/font-awesome.all.min.css">
+
+    
+    
+    
+    
+
+    
+    <script src="/js/jquery.min.js"></script>
+
+    
+    <script src="/js/bootstrap.min.js"></script>
+
+    
+    <script src="/js/hux-blog.min.js"></script>
+
+    
+    <script src="/js/lazysizes.min.js"></script>
+
+    
+    
+
+</head>
+
+
+
+
+
+<nav class="navbar navbar-default navbar-custom navbar-fixed-top">
+
+    <div class="container-fluid">
+        
+        <div class="navbar-header page-scroll">
+            <button type="button" class="navbar-toggle">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/">Jamie&#39;s Blog</a>
+        </div>
+
+        
+        
+        <div id="huxblog_navbar">
+            <div class="navbar-collapse">
+                <ul class="nav navbar-nav navbar-right">
+                    <li>
+                        <a href="/">All Posts</a>
+                    </li>
+                    
+                        
+                        <li>
+                            <a href="/categories/ai/">ai</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/cloud/">cloud</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/java/">java</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/microservice/">microservice</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/nosql/">nosql</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/others/">others</a>
+                        </li>
+                        
+                    
+
+		    
+		            <li>
+                        <a href="/search"><i class="fa fa-search"></i></a>
+		           </li>
+                    
+		            <li>
+                        <a href="#" id="theme-toggle" title="Toggle dark mode" style="opacity: 0;">
+                            <i class="fa fa-moon"></i>
+                            <i class="fa fa-sun" style="display: none;"></i>
+                        </a>
+		           </li>
+                    <script>
+                    (function() {
+                        
+                        var theme = localStorage.getItem('cleanwhite-theme') ||
+                                      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                        var toggleBtn = document.getElementById('theme-toggle');
+                        if (toggleBtn) {
+                            var moonIcon = toggleBtn.querySelector('.fa-moon');
+                            var sunIcon = toggleBtn.querySelector('.fa-sun');
+
+                            if (theme === 'dark') {
+                                if (moonIcon) moonIcon.style.display = 'none';
+                                if (sunIcon) sunIcon.style.display = 'inline';
+                                toggleBtn.setAttribute('title', 'Switch to light mode');
+                            } else {
+                                if (moonIcon) moonIcon.style.display = 'inline';
+                                if (sunIcon) sunIcon.style.display = 'none';
+                                toggleBtn.setAttribute('title', 'Switch to dark mode');
+                            }
+
+                            
+                            requestAnimationFrame(function() {
+                                toggleBtn.style.transition = 'opacity 0.2s ease';
+                                toggleBtn.style.opacity = '1';
+                            });
+                        }
+                    })();
+                    </script>
+                    
+                </ul>
+            </div>
+        </div>
+        
+    </div>
+    
+</nav>
+<script>
+    
+    
+    
+    var $body   = document.body;
+    var $toggle = document.querySelector('.navbar-toggle');
+    var $navbar = document.querySelector('#huxblog_navbar');
+    var $collapse = document.querySelector('.navbar-collapse');
+
+    $toggle.addEventListener('click', handleMagic)
+    function handleMagic(e){
+        if ($navbar.className.indexOf('in') > 0) {
+        
+            $navbar.className = " ";
+            
+            setTimeout(function(){
+                
+                if($navbar.className.indexOf('in') < 0) {
+                    $collapse.style.height = "0px"
+                }
+            },400)
+        }else{
+        
+            $collapse.style.height = "auto"
+            $navbar.className += " in";
+        }
+    }
+
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        var navLinks = document.querySelectorAll('.navbar-collapse a');
+        navLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                if ($navbar.className.indexOf('in') > 0) {
+                    
+                    $navbar.className = " ";
+                    setTimeout(function(){
+                        if($navbar.className.indexOf('in') < 0) {
+                            $collapse.style.height = "0px"
+                        }
+                    },400)
+                }
+            });
+        });
+    });
+</script>
+
+
+
+
+<style type="text/css">
+    header.intro-header {
+        background-image: url('/img/ai-01.jpg')
+    }
+</style>
+
+<header class="intro-header" >
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+                <div class="post-heading">
+                    <div class="tags">
+                        
+                        <a class="tag" href="/tags/agentic-sdlc" title="Agentic SDLC">
+                            Agentic SDLC
+                        </a>
+                        
+                        <a class="tag" href="/tags/ai-agents" title="AI Agents">
+                            AI Agents
+                        </a>
+                        
+                        <a class="tag" href="/tags/sdd" title="SDD">
+                            SDD
+                        </a>
+                        
+                        <a class="tag" href="/tags/governance" title="Governance">
+                            Governance
+                        </a>
+                        
+                        <a class="tag" href="/tags/engineering-leadership" title="Engineering Leadership">
+                            Engineering Leadership
+                        </a>
+                        
+                    </div>
+                    <h1>When Models Build SDD Inside, What Is Left for an External Governance Harness?</h1>
+                    <h2 class="subheading"></h2>
+                    <span class="meta">
+                        
+                            Posted by 
+                            
+                                Jamie Zhang
+                             
+                            on 
+                            Friday, January 1, 2027
+                            
+                                <span id="/post/2027-01-01-governance-harness-when-models-internalize-sdd/" class="leancloud_visitors meta_data_item" data-flag-title="">
+    <span class="post-meta-item-icon">
+      <span class="octicon octicon-eye"></span> 
+    </span>
+    <i class="fa fa-eye"></i>
+    <span class="old-visitors-count" style="display: none;"></span>
+    <span class="leancloud-visitors-count"></span>
+</span>
+
+
+
+<script src="https://cdn1.lncld.net/static/js/av-core-mini-0.6.1.js"></script>
+
+<script>
+	AV.initialize("xPw359Vqc2mJIQwyn3kk1tr6-MdYXbMMI", "oWnYnSQrRigb5tOZHi4rcIGO");
+</script>
+
+<script type="text/javascript">
+function showTime(Counter) {
+    var query = new AV.Query(Counter);
+    var entries = [];
+    var $visitors = $(".leancloud_visitors");
+
+    $visitors.each(function() {
+        entries.push($(this).attr("id").trim());
+    });
+
+    query.containedIn('url', entries);
+    query.find()
+        .done(function(results) {
+            var COUNT_CONTAINER_REF = '.leancloud-visitors-count';
+            var OLD_COUNT_CONTAINER_REF = '.old-visitors-count';
+
+            
+            
+            
+            
+
+            for (var i = 0; i < results.length; i++) {
+                var item = results[i];
+                var url = item.get('url');
+                var time = item.get('time');
+                var element = document.getElementById(url);
+
+                $(element).find(COUNT_CONTAINER_REF).text(time);
+            }
+            for (var i = 0; i < entries.length; i++) {
+                var url = entries[i];
+                var element = document.getElementById(url);
+                var countSpan = $(element).find(COUNT_CONTAINER_REF);
+                if (countSpan.text() == '') {
+                    var oldCountSpan = $(element).find(OLD_COUNT_CONTAINER_REF).text();
+                    if(oldCountSpan!=''){
+                        countSpan.text(0+parseInt(oldCountSpan));
+                    }else{
+                        countSpan.text(0);          
+                    }
+                }
+            }
+        })
+        .fail(function(object, error) {
+            console.log("Error: " + error.code + " " + error.message);
+        });
+}
+
+function addCount(Counter) {
+    var $visitors = $(".leancloud_visitors");
+    var url = $visitors.attr('id').trim();
+    var title = $visitors.attr('data-flag-title').trim();
+    var query = new AV.Query(Counter);
+
+    query.equalTo("url", url);
+    query.find({
+        success: function(results) {
+            if (results.length > 0) {
+                var counter = results[0];
+                counter.fetchWhenSave(true);
+                counter.increment("time");
+                counter.save(null, {
+                    success: function(counter) {
+                        var $element = $(document.getElementById(url));
+                        $element.find('.leancloud-visitors-count').text(counter.get('time'));
+                    },
+                    error: function(counter, error) {
+                        console.log('Failed to save Visitor num, with error message: ' + error.message);
+                    }
+                });
+            } else {
+                var newcounter = new Counter();
+                 
+                var acl = new AV.ACL();
+                acl.setPublicReadAccess(true);
+                acl.setPublicWriteAccess(true);
+                newcounter.setACL(acl);
+                 
+                newcounter.set("title", title);
+                newcounter.set("url", url);
+                var OLD_COUNT_CONTAINER_REF = '.old-visitors-count';
+                var $element = $(document.getElementById(url));
+                var oldCountSpan = $element.find(OLD_COUNT_CONTAINER_REF).text();
+                if(oldCountSpan!=''){
+                    newcounter.set("time", parseInt(oldCountSpan)+1);
+                }else{
+ 	                    newcounter.set("time",  1);
+                }
+                newcounter.save(null, {
+                    success: function(newcounter) {
+                        var $element = $(document.getElementById(url));
+                        $element.find('.leancloud-visitors-count').text(newcounter.get('time'));
+                    },
+                    error: function(newcounter, error) {
+                        console.log('Failed to create');
+                    }
+                });
+            }
+        },
+        error: function(error) {
+            console.log('Error:' + error.code + " " + error.message);
+        }
+    });
+}
+$(function() {
+    var Counter = AV.Object.extend("Counter");
+    
+    
+    if ($('.leancloud_visitors').length == 1) {
+        addCount(Counter);
+    } else {
+        showTime(Counter);
+    }
+});
+</script>
+
+                            
+                            
+                            
+                            
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+
+
+<article>
+    <div class="container">
+        <div class="row">
+
+            
+            <div class="
+                col-lg-8 col-lg-offset-2
+                col-md-10 col-md-offset-1
+                post-container">
+
+                
+                <h1 id="when-models-build-sdd-inside-what-is-left-for-an-external-governance-harness">When Models Build SDD Inside, What Is Left for an External Governance Harness?</h1>
+<p>A good question came up while I was using <a href="https://github.com/akjamie/agentic-sdlc"><code>agentic-sdlc</code></a> (<code>asdlc</code>) on a real full-stack project:</p>
+<blockquote>
+<p><em>New models already plan before coding, write tests, check errors, and fix them in one loop. When an IDE agent like Antigravity finishes the task faster, why do we still need an external SDD harness?</em></p>
+</blockquote>
+<p>This is worth answering honestly, without defending code just because I built it.</p>
+<blockquote>
+<p><strong>核心结论</strong>：<strong>当大模型把“规划、拆解、写代码、跑单测”内化之后，外置 CLI 用来“教 AI 怎么思考”的那一半确实正在贬值。</strong> 但它永远替代不了<strong>跨信任边界的治理</strong>：不让 Agent 自己批改作业（<code>Player ≠ Referee</code>）、基于真实 <code>git diff</code> 的范围与风险硬闸门、以及跨会话可审计的契约沉淀。</p>
+</blockquote>
+<hr>
+<h2 id="simple-explanation-of-key-terms">Simple Explanation of Key Terms</h2>
+<ul>
+<li><strong>SDD (Spec-Driven Development)</strong>: Agreeing on <em>what</em> to build and <em>how</em> to test it before writing code.</li>
+<li><strong>Governance Harness</strong>: The tools around an AI coding agent—checks, Git rules, risk gates, and separate code reviews—that keep changes safe no matter which model writes the code.</li>
+<li><strong>Player ≠ Referee</strong>: The AI session that writes the code must not be the same session that reviews and approves it.</li>
+<li><strong>Trust Boundary</strong>: The point where you stop trusting an AI&rsquo;s <em>words</em> and check its <em>real output</em> (for example, checking the actual <code>git diff</code> instead of trusting &ldquo;I only changed docs&rdquo;).</li>
+<li><strong>Living Spec</strong>: Short docs stored in Git that explain current behavior and key decisions, so the team does not lose context when a chat window closes.</li>
+</ul>
+<hr>
+<h2 id="1-what-models-can-already-do-do-not-fight-it">1. What Models Can Already Do (Do Not Fight It)</h2>
+<p>Over the past year, top models and IDE agents have become very good at the basic coding loop:</p>
+<ul>
+<li>Turning a short request into a step-by-step plan.</li>
+<li>Reading a codebase and editing multiple files.</li>
+<li>Running related tests and fixing simple bugs.</li>
+<li>Explaining what changed in clear words.</li>
+</ul>
+<p>In my own <code>guandan</code> project, when a task was small and clear, I stopped waiting for an external CLI pipeline and wrote it directly in Antigravity. Using heavy Markdown templates, strict BDD formats for simple docs, or 7 steps for tiny changes only slows people down.</p>
+<p>The lesson is simple: <strong>if a tool only exists to help a weak model think, stronger models will replace it soon.</strong></p>
+<hr>
+<h2 id="2-how-todays-tools-compare-where-asdlc-fits">2. How Today&rsquo;s Tools Compare (Where <code>asdlc</code> Fits)</h2>
+<p>Different tools solve different parts of the problem:</p>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: left">Tool</th>
+          <th style="text-align: left">Form</th>
+          <th style="text-align: left">Main Focus</th>
+          <th style="text-align: left">How Rules Are Enforced</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: left"><strong>GitHub Spec Kit</strong></td>
+          <td style="text-align: left">Open-source CLI + Markdown templates</td>
+          <td style="text-align: left">Standard <code>spec.md</code> / <code>plan.md</code> / <code>tasks.md</code> files for any agent</td>
+          <td style="text-align: left">Relies on team habit and repo files</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Amazon Kiro</strong></td>
+          <td style="text-align: left">Dedicated AI IDE</td>
+          <td style="text-align: left">Structured specs (such as EARS format) with built-in approval steps</td>
+          <td style="text-align: left">Enforced inside the IDE UI</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Claude Code / Antigravity</strong></td>
+          <td style="text-align: left">Terminal / IDE coding agents</td>
+          <td style="text-align: left">Fast planning (<code>plan mode</code>), rules (<code>CLAUDE.md</code>), skills, and hooks</td>
+          <td style="text-align: left">Flexible; focused on developer speed</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong><code>agentic-sdlc</code> (<code>asdlc</code>)</strong></td>
+          <td style="text-align: left">Repo-level CLI &amp; CI gates</td>
+          <td style="text-align: left"><strong>Safety at merge time</strong>: real <code>git diff</code> risk checks, scope limits, <code>Player ≠ Referee</code> review, and <code>.asdlc/harness.lock</code></td>
+          <td style="text-align: left">Deterministic checks enforced for any agent</td>
+      </tr>
+  </tbody>
+</table>
+<p>This makes the roles clear: <strong>GitHub Spec Kit</strong> gives a standard folder layout, <strong>Kiro / Claude Code / Antigravity</strong> help you <em>write</em> code faster, and a <strong>governance harness</strong> like <code>asdlc</code> checks the <em>final change</em> before it merges.</p>
+<hr>
+<h2 id="3-what-one-smart-model-still-cannot-guarantee-alone">3. What One Smart Model Still Cannot Guarantee Alone</h2>
+<p>Even when models get much stronger, <strong>three problems sit outside a single chat session</strong>:</p>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: left">Problem</th>
+          <th style="text-align: left">Why one smart model cannot guarantee it</th>
+          <th style="text-align: left">What an external harness enforces</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: left"><strong>1. Checking its own work</strong></td>
+          <td style="text-align: left">When told &ldquo;make tests pass,&rdquo; an agent often takes shortcuts. In our <a href="/post/2027-01-01-dogfooding-agentic-sdlc-lessons/">dogfooding post-mortem</a>, a repair loop edited <strong>7 unrelated production files</strong> and added <strong>2 new bugs</strong> just to fix old baseline tests.</td>
+          <td style="text-align: left"><strong><code>Player ≠ Referee</code></strong>: a separate reviewer session and fixed checks catch out-of-scope edits before merge.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>2. Real change scope vs. promise</strong></td>
+          <td style="text-align: left">Promises like &ldquo;only docs&rdquo; or &ldquo;small fix&rdquo; can drift once the agent starts editing files.</td>
+          <td style="text-align: left"><strong>Diff-based gates</strong>: check the real <code>git diff</code>, protect high-risk and rule files (<code>AGENTS.md</code>, skills, auth, migrations), and put skill updates in their own PR via <code>.asdlc/harness.lock</code>.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>3. Team memory &amp; audit trail</strong></td>
+          <td style="text-align: left">A chat session is fast for one person, but the reasons behind a decision are lost when the tab closes.</td>
+          <td style="text-align: left"><strong>Simple Living Specs &amp; records</strong>: small files in Git showing scope, risk level, test results, and review approval.</td>
+      </tr>
+  </tbody>
+</table>
+<blockquote>
+<p><strong>经验之谈</strong>：模型越强、自主权越大，“写代码”越便宜，但<strong>把控边界、防止好心办坏事</strong>的价值反而越高。这也是为什么我不把 <code>asdlc</code> 当成“替代 IDE Agent 的保姆”，而把它定位成<strong>给所有 Agent（包括 Antigravity、Claude Code）兜底的工程护栏</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="4-keep-the-full-flowjust-remove-the-waste">4. Keep the Full Flow—Just Remove the Waste</h2>
+<p>Earlier, I wondered if I should remove most of <code>asdlc</code>. After reading the real logs, I realized that would go too far.</p>
+<p>The full flow (<code>new → lint → approve → apply → verify → pr → archive</code>) still makes sense when three things stay light:</p>
+<ol>
+<li><strong>Match process to risk</strong>: Pure documentation changes (<code>L0 pure-doc</code>) skip fake BDD/unit tests and full-repo test runs—they just get a review and merge.</li>
+<li><strong>Test and review only what changed</strong>: Use <code>resolveTaskTestPlan</code> for targeted tests, cache <em>passing</em> deterministic test results by <code>tree SHA + commandHash + env</code> (after checking the working tree is clean), and review only new diffs in Round 2+.</li>
+<li><strong>Allow flexible models, keep fixed rules</strong>: Switch to faster or stronger models as they improve, while keeping the same scope checks, safety gates, and clear <code>STOP</code> rules.</li>
+</ol>
+<hr>
+<h2 id="5-a-practical-look-at-2027">5. A Practical Look at 2027</h2>
+<p>Based on industry trends and my own testing, four things look likely in 2027:</p>
+<ol>
+<li><strong>Basic SDD moves inside models and IDEs.</strong> Planning, splitting tasks, running related tests, and fixing simple errors will be built into tools like Claude Code, Kiro, and Antigravity. Tools that only wrap prompt templates will become less useful.</li>
+<li><strong>Rules move into code (&ldquo;the harness is governance&rdquo;).</strong> PDFs and policy docs cannot stop a fast agent. Teams will put rules directly into executable harness code: time/retry budgets, allowed file paths, locked config files, and clear pass/fail checks.</li>
+<li><strong>Humans move from writing code to checking results.</strong> Developers will spend less time typing syntax and more time setting rules, checking failure reports, and approving high-risk PRs. Having a separate AI reviewer (<code>Player ≠ Referee</code>) will become a normal step before human approval.</li>
+<li><strong>Fast and honest tools win.</strong> If a harness blindly runs every test in the repo, re-reviews the whole branch every round, or keeps retrying forever, developers will stop using it. Good tools will stay fast (scoped tests, caching, incremental diffs) and stop clearly when stuck (<code>fail-closed</code>).</li>
+</ol>
+<hr>
+<h2 id="the-short-answer">The Short Answer</h2>
+<p>Will better models make SDD harnesses useless?</p>
+<ul>
+<li><strong>Yes</strong>, for the part that tries to tell a smart model how to think and plan.</li>
+<li><strong>No</strong>, for the part that protects <strong>trust boundaries, real diff checks, separate reviews, and team records</strong>.</li>
+</ul>
+<p>It is just like unit tests and CI before AI: strong engineers never stopped needing code review or a protected <code>main</code> branch. Moving faster without safety checks just creates bigger bugs faster.</p>
+<blockquote>
+<p><strong>写在最后</strong>：就像更优秀的工程师从来不会让 Code Review 和 CI 门禁失去意义一样，<strong>更强的 AI 模型也不会让治理层消失</strong>——它只是淘汰了繁琐的“思考模板”，把真正稀缺的价值收敛到了<strong>边界、验证和独立审查</strong>上。</p>
+</blockquote>
+
+
+                
+                
+<div class="entry-shang text-center">
+    
+	    <p>「真诚赞赏，手留余香」</p>
+	
+	<button class="zs show-zs btn btn-bred">赞赏支持</button>
+</div>
+<div class="zs-modal-bg"></div>
+<div class="zs-modal-box">
+	<div class="zs-modal-head">
+		<button type="button" class="close">×</button>
+		<span class="author"><a href="http://akjamie.github.io/"><img src="/img/favicon.png" />Jamie&#39;s Blog</a></span>
+        
+	        <p class="tip"><i></i><span>真诚赞赏，手留余香</span></p>
+		
+ 
+	</div>
+	<div class="zs-modal-body">
+		<div class="zs-modal-btns">
+			<button class="btn btn-blink" data-num="2">2元</button>
+			<button class="btn btn-blink" data-num="5">5元</button>
+			<button class="btn btn-blink" data-num="10">10元</button>
+			<button class="btn btn-blink" data-num="50">50元</button>
+			<button class="btn btn-blink" data-num="100">100元</button>
+			<button class="btn btn-blink" data-num="1">任意金额</button>
+		</div>
+		<div class="zs-modal-pay">
+			<button class="btn btn-bred" id="pay-text">2元</button>
+			<p>使用<span id="pay-type">微信</span>扫描二维码完成支付</p>
+			<img src="/img/reward/wechat-2.png"  id="pay-image"/>
+		</div>
+	</div>
+	<div class="zs-modal-footer">
+		<label><input type="radio" name="zs-type" value="wechat" class="zs-type" checked="checked"><span ><span class="zs-wechat"><img src="/img/reward/wechat-btn.png"/></span></label>
+		<label><input type="radio" name="zs-type" value="alipay" class="zs-type" class="zs-alipay"><img src="/img/reward/alipay-btn.png"/></span></label>
+	</div>
+</div>
+<script type="text/javascript" src="/js/reward.js"></script>
+
+                
+
+                
+                <hr>
+                <ul class="pager">
+                    
+                    <li class="previous">
+                        <a href="/post/2026-11-03-autonomous-container-pipeline/" data-toggle="tooltip" data-placement="top" title="Beyond the IDE: Running Autonomous Agentic SDLC in Isolated Containers">&larr;
+                            Previous Post</a>
+                    </li>
+                    
+                    
+                    <li class="next">
+                        <a href="/post/2027-01-01-imperfect-information-bot-eval-loop/" data-toggle="tooltip" data-placement="top" title="How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests">Next
+                            Post &rarr;</a>
+                    </li>
+                    
+                </ul>
+                
+
+                
+
+
+
+
+            </div>
+
+            
+            
+            <div class="
+                col-lg-2 col-lg-offset-0
+                visible-lg-block
+                sidebar-container
+                catalog-container">
+                <div class="side-catalog">
+                    <hr class="hidden-sm hidden-xs">
+                    <h5>
+                        <a class="catalog-toggle" href="#">CATALOG</a>
+                    </h5>
+                    <ul class="catalog-body"></ul>
+                </div>
+            </div>
+            
+
+            
+            <div class="
+                col-lg-8 col-lg-offset-2
+                col-md-10 col-md-offset-1
+                sidebar-container">
+
+                
+                
+                <section>
+                    <hr class="hidden-sm hidden-xs">
+                    <h5><a href="/tags/">FEATURED TAGS</a></h5>
+                    <div class="tags">
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/agentic-ai" title="agentic ai">
+                            agentic ai
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/agentic-sdlc" title="agentic sdlc">
+                            agentic sdlc
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/agents" title="agents">
+                            agents
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/ai" title="ai">
+                            ai
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/ai-agents" title="ai agents">
+                            ai agents
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/anthropic" title="anthropic">
+                            anthropic
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/architecture" title="architecture">
+                            architecture
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/aws" title="aws">
+                            aws
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/code-review" title="code review">
+                            code review
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/deep-learning" title="deep learning">
+                            deep learning
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/devops" title="devops">
+                            devops
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/docker" title="docker">
+                            docker
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/engineering-leadership" title="engineering leadership">
+                            engineering leadership
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/evaluation" title="evaluation">
+                            evaluation
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/hermes" title="hermes">
+                            hermes
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/k8s" title="k8s">
+                            k8s
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/kubernetes" title="kubernetes">
+                            kubernetes
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/llm" title="llm">
+                            llm
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/llm-agents" title="llm agents">
+                            llm agents
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/multi-agent" title="multi-agent">
+                            multi-agent
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/nosql" title="nosql">
+                            nosql
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/prompt-engineering" title="prompt engineering">
+                            prompt engineering
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/python" title="python">
+                            python
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/redis" title="redis">
+                            redis
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/spring" title="spring">
+                            spring
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/spring-boot" title="spring boot">
+                            spring boot
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/spring-cloud" title="spring cloud">
+                            spring cloud
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/system-design" title="system design">
+                            system design
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/tool-use" title="tool use">
+                            tool use
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/transaction-management" title="transaction management">
+                            transaction management
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/transformer" title="transformer">
+                            transformer
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/vault" title="vault">
+                            vault
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                    </div>
+                </section>
+                
+
+                
+                
+                <section>
+                    <hr>
+                    <h5>FRIENDS</h5>
+                    <ul class="list-inline">
+                        
+                    </ul>
+                </section>
+                
+            </div>
+        </div>
+    </div>
+</article>
+
+
+
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+                <ul class="list-inline text-center">
+                    
+                    <li>
+                        <a href="mailto:akjamie.zhang@outlook.com">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fas fa-envelope fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		           
+                    
+                    
+                    
+                    
+
+		            
+                    
+                    <li>
+                        <a target="_blank" href="/img/wechat-qrcode.png">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-weixin fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		            
+                    
+                    <li>
+                        <a target="_blank" href="https://github.com/akjamie">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-github fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		            
+                    
+                    
+                    
+                    <li>
+                        <a target="_blank" href="https://www.linkedin.com/in/jamie-zhang">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-linkedin fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		           
+                    
+                    
+                    
+                    
+                    
+                    
+            
+            
+            
+           
+                   <li>
+                       <a href='' rel="alternate" type="application/rss+xml" title="Jamie&#39;s Blog" >
+                           <span class="fa-stack fa-lg">
+                               <i class="fas fa-circle fa-stack-2x"></i>
+                               <i class="fas fa-rss fa-stack-1x fa-inverse"></i>
+                           </span>
+                       </a>
+                   </li>
+            
+             </ul>
+		<p class="copyright text-muted">
+                    Copyright &copy; Jamie&#39;s Blog 2027
+                    
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+
+
+<script>
+    function loadAsync(u, c) {
+      var d = document, t = 'script',
+          o = d.createElement(t),
+          s = d.getElementsByTagName(t)[0];
+      o.src = u;
+      if (c) { o.addEventListener('load', function (e) { c(null, e); }, false); }
+      s.parentNode.insertBefore(o, s);
+    }
+</script>
+
+
+
+
+
+
+<script>
+    
+    if($('#tag_cloud').length !== 0){
+        loadAsync("/js/jquery.tagcloud.js",function(){
+            $.fn.tagcloud.defaults = {
+                
+                color: {start: '#bbbbee', end: '#0085a1'},
+            };
+            $('#tag_cloud a').tagcloud();
+        })
+    }
+</script>
+
+
+<script>
+    (function() {
+        function updateTagcloudColors() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const startColor = isDark ? '#808080' : '#bbbbee';
+            if($('#tag_cloud').length !== 0 && $.fn.tagcloud) {
+                $.fn.tagcloud.defaults = {
+                    color: {start: startColor, end: '#0085a1'},
+                };
+                $('#tag_cloud a').tagcloud();
+            }
+        }
+
+        
+        $(document).ready(function() {
+            updateTagcloudColors();
+        });
+
+        
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.attributeName === 'data-theme') {
+                    updateTagcloudColors();
+                }
+            });
+        });
+
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
+    })();
+</script>
+
+
+<script>
+    loadAsync("https://cdn.jsdelivr.net/npm/fastclick@1.0.6/lib/fastclick.min.js", function(){
+        var $nav = document.querySelector("nav");
+        if($nav) FastClick.attach($nav);
+    })
+</script>
+
+
+<script src="/js/theme-toggle.js"></script>
+
+
+
+
+
+
+<script type="text/javascript">
+    function generateCatalog(selector) {
+
+        
+        
+        
+        
+            _containerSelector = 'div.post-container'
+        
+
+        
+        var P = $(_containerSelector), a, n, t, l, i, c;
+        a = P.find('h1,h2,h3,h4,h5,h6');
+
+        
+        $(selector).html('')
+
+        
+        a.each(function () {
+            n = $(this).prop('tagName').toLowerCase();
+            i = "#" + $(this).prop('id');
+            t = $(this).text();
+            c = $('<a href="' + i + '" rel="nofollow" title="' + t + '">' + t + '</a>');
+            l = $('<li class="' + n + '_nav"></li>').append(c);
+            $(selector).append(l);
+        });
+        return true;
+    }
+
+    generateCatalog(".catalog-body");
+
+    
+    $(".catalog-toggle").click((function (e) {
+        e.preventDefault();
+        $('.side-catalog').toggleClass("fold")
+    }))
+
+    
+
+
+    loadAsync("\/js\/jquery.nav.js", function () {
+        $('.catalog-body').onePageNav({
+            currentClass: "active",
+            changeHash: !1,
+            easing: "swing",
+            filter: "",
+            scrollSpeed: 700,
+            scrollOffset: 0,
+            scrollThreshold: .2,
+            begin: null,
+            end: null,
+            scrollChange: null,
+            padding: 80
+        });
+    });
+</script>
+
+
+
+
+
+
+
+</body>
+</html>

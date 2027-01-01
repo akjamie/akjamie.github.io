@@ -456,6 +456,17 @@ $(function() {
 
                 
                 <h1 id="beyond-the-ide-running-autonomous-agentic-sdlc-in-isolated-containers">Beyond the IDE: Running Autonomous Agentic SDLC in Isolated Containers</h1>
+<blockquote>
+<p><strong>Status Update (2027-01): Design Only / Deferred — Not Implemented</strong></p>
+<p>I intentionally chose <strong>not</strong> to build <code>asdlc run --container</code> after evaluating the real implementation cost and dogfooding <code>agentic-sdlc</code> locally (<a href="/post/2027-01-01-dogfooding-agentic-sdlc-lessons/">lessons learned here</a>). The core reason is simple: <strong>the container infrastructure complexity massively outweighed the value of SDD and the harness itself.</strong></p>
+<ol>
+<li><strong>Too much accidental complexity (diminishing returns)</strong>: Moving an agent loop into Docker pulls in a pile of hard infra problems that have nothing to do with spec-driven development: container networking and proxy configuration, copying/forwarding credentials safely (Git tokens and AI CLI auth), host-vs-container UID/GID permission conflicts, safely syncing <em>uncommitted</em> changes back to the host without breaking ownership/readability, and live progress tracking across the container boundary.</li>
+<li><strong>Git worktrees already cover the real isolation need</strong>: Isolated <code>.asdlc/worktrees/</code> and read-only review worktrees prevent branch and working-tree contamination directly on the host—without any Docker bind-mount or credential-copying burden.</li>
+<li><strong>Dogfooding confirmed the real bottleneck was elsewhere</strong>: Timing logs showed 94% of runtime went to review latency (<code>26m55s</code> of <code>28m32s</code>) and full-repo tests—something a container would not speed up at all.</li>
+</ol>
+<p>The architecture below remains as a reference design, and I may revisit it only if the maintenance cost becomes genuinely justified.</p>
+<p><strong>核心结论</strong>：容器方案暂时不做了，不是架构写不出来，而是<strong>得不偿失</strong>——网络/代理、凭证拷贝、宿主机权限冲突、未提交改动回写和跨边界进度 tracking 的复杂度远超 SDD 和 harness 本身；<code>git worktree</code> 已用极低成本解决核心隔离需求。</p>
+</blockquote>
 <p>In <a href="https://akjamie.github.io/post/2026-11-01-agentic-sdlc-dual-pr-governance/">Part 1</a> and <a href="https://akjamie.github.io/post/2026-11-02-adaptive-governance-and-auto-mode/">Part 2</a>, I shared the governance rules that keep AI coding agents on track: Dual-PR Spec-First contracts and the adaptive L0–L3 <code>auto</code> mode.</p>
 <p>However, one practical problem remained: <strong>everything still runs on the developer&rsquo;s laptop</strong>.</p>
 <p>If an agent needs 10 minutes to run tests, explore AST files, and do a review pass, the developer has to keep their laptop awake, avoid switching branches, and baby-sit terminal prompts. If you try to run agents in standard CI, they either crash when asking for interactive input or make wild guesses.</p>
@@ -805,6 +816,11 @@ $(function() {
                     </li>
                     
                     
+                    <li class="next">
+                        <a href="/post/2027-01-01-governance-harness-when-models-internalize-sdd/" data-toggle="tooltip" data-placement="top" title="When Models Build SDD Inside, What Is Left for an External Governance Harness?">Next
+                            Post &rarr;</a>
+                    </li>
+                    
                 </ul>
                 
 
@@ -915,6 +931,8 @@ $(function() {
                         
                         
                         
+                        
+                        
                         <a href="/tags/code-review" title="code review">
                             code review
                         </a>
@@ -937,6 +955,8 @@ $(function() {
                         
                         
                         
+                        
+                        
                         <a href="/tags/devops" title="devops">
                             devops
                         </a>
@@ -950,6 +970,24 @@ $(function() {
                         </a>
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/engineering-leadership" title="engineering leadership">
+                            engineering leadership
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/evaluation" title="evaluation">
+                            evaluation
+                        </a>
                         
                         
                         
@@ -1061,6 +1099,8 @@ $(function() {
                         
                         
                         
+                        
+                        
                         <a href="/tags/prompt-engineering" title="prompt engineering">
                             prompt engineering
                         </a>
@@ -1080,6 +1120,8 @@ $(function() {
                         <a href="/tags/redis" title="redis">
                             redis
                         </a>
+                        
+                        
                         
                         
                         
@@ -1270,7 +1312,7 @@ $(function() {
             
              </ul>
 		<p class="copyright text-muted">
-                    Copyright &copy; Jamie&#39;s Blog 2026
+                    Copyright &copy; Jamie&#39;s Blog 2027
                     
                 </p>
             </div>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>SDD on Jamie&#39;s Blog</title>
+    <link>http://akjamie.github.io/tags/sdd/</link>
+    <description>Recent content in SDD on Jamie&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://akjamie.github.io/tags/sdd/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>When Models Build SDD Inside, What Is Left for an External Governance Harness?</title>
+      <link>http://akjamie.github.io/post/2027-01-01-governance-harness-when-models-internalize-sdd/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/post/2027-01-01-governance-harness-when-models-internalize-sdd/</guid>
+      <description>&lt;h1 id=&#34;when-models-build-sdd-inside-what-is-left-for-an-external-governance-harness&#34;&gt;When Models Build SDD Inside, What Is Left for an External Governance Harness?&lt;/h1&gt;&#xA;&lt;p&gt;A good question came up while I was using &lt;a href=&#34;https://github.com/akjamie/agentic-sdlc&#34;&gt;&lt;code&gt;agentic-sdlc&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;asdlc&lt;/code&gt;) on a real full-stack project:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;em&gt;New models already plan before coding, write tests, check errors, and fix them in one loop. When an IDE agent like Antigravity finishes the task faster, why do we still need an external SDD harness?&lt;/em&gt;&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;This is worth answering honestly, without defending code just because I built it.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -6,8 +6,15 @@
     <description>Recent content in Engineering Leadership on Jamie&#39;s Blog</description>
     <generator>Hugo</generator>
     <language>en-us</language>
-    <lastBuildDate>Mon, 23 Feb 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
     <atom:link href="http://akjamie.github.io/tags/engineering-leadership/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>When Models Build SDD Inside, What Is Left for an External Governance Harness?</title>
+      <link>http://akjamie.github.io/post/2027-01-01-governance-harness-when-models-internalize-sdd/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/post/2027-01-01-governance-harness-when-models-internalize-sdd/</guid>
+      <description>&lt;h1 id=&#34;when-models-build-sdd-inside-what-is-left-for-an-external-governance-harness&#34;&gt;When Models Build SDD Inside, What Is Left for an External Governance Harness?&lt;/h1&gt;&#xA;&lt;p&gt;A good question came up while I was using &lt;a href=&#34;https://github.com/akjamie/agentic-sdlc&#34;&gt;&lt;code&gt;agentic-sdlc&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;asdlc&lt;/code&gt;) on a real full-stack project:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;&lt;em&gt;New models already plan before coding, write tests, check errors, and fix them in one loop. When an IDE agent like Antigravity finishes the task faster, why do we still need an external SDD harness?&lt;/em&gt;&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;This is worth answering honestly, without defending code just because I built it.&lt;/p&gt;</description>
+    </item>
     <item>
       <title>Stanford CS146S: The Modern Software Developer — A Complete Course Summary</title>
       <link>http://akjamie.github.io/post/2026-02-23-stanford-cs146s-summary/</link>

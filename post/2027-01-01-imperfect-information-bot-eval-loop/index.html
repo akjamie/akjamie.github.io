@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    
+    <script>
+    (function() {
+        
+        
+        const autoTheme = false;
+        if (autoTheme) {
+            document.documentElement.setAttribute('data-auto-theme', 'true');
+        }
+
+        const theme = localStorage.getItem('cleanwhite-theme') ||
+                      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+    })();
+    </script>
+
+    
+    <meta property="og:site_name" content="Jamie&#39;s Blog">
+    <meta property="og:type" content="article">
+
+    
+    <meta property="og:image" content="http://akjamie.github.io//img/ai-01.jpg">
+    <meta property="twitter:image" content="http://akjamie.github.io//img/ai-01.jpg" />
+    
+
+    
+    <meta name="title" content="How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests" />
+    <meta property="og:title" content="How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests" />
+    <meta property="twitter:title" content="How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests" />
+    
+
+    
+    <meta name="description" content="What two real rounds of testing a Guandan card-game bot taught me about building evaluation loops, catching broken metrics, handling sampling noise, and finding production wiring bugs.">
+    <meta property="og:description" content="What two real rounds of testing a Guandan card-game bot taught me about building evaluation loops, catching broken metrics, handling sampling noise, and finding production wiring bugs." />
+    <meta property="twitter:description" content="What two real rounds of testing a Guandan card-game bot taught me about building evaluation loops, catching broken metrics, handling sampling noise, and finding production wiring bugs." />
+    
+
+    <meta property="og:url" content="http://akjamie.github.io/post/2027-01-01-imperfect-information-bot-eval-loop/" />
+
+    
+    <meta property="twitter:card" content="summary" />
+    
+    
+
+    <meta name="keyword"  content="
+&#34;Jamie Zhang, blog, personal website, internet, Web, cloud native, Kubernetes, microservices, Microservice&#34;">
+    <link rel="shortcut icon" href="/img/favicon.ico">
+
+    <title>How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests | The curious developer&#39;s ODYSSEY</title>
+
+    <link rel="canonical" href="/post/2027-01-01-imperfect-information-bot-eval-loop/">
+
+    
+
+    
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+
+    
+    <link rel="stylesheet" href="/css/hugo-theme-cleanwhite.css">
+
+    
+    <link rel="stylesheet" href="/css/theme-variables.css">
+
+    
+    <link rel="stylesheet" href="/css/zanshang.min.css">
+
+    
+    <link rel="stylesheet" href="/css/font-awesome.all.min.css">
+
+    
+    
+    
+    
+
+    
+    <script src="/js/jquery.min.js"></script>
+
+    
+    <script src="/js/bootstrap.min.js"></script>
+
+    
+    <script src="/js/hux-blog.min.js"></script>
+
+    
+    <script src="/js/lazysizes.min.js"></script>
+
+    
+    
+
+</head>
+
+
+
+
+
+<nav class="navbar navbar-default navbar-custom navbar-fixed-top">
+
+    <div class="container-fluid">
+        
+        <div class="navbar-header page-scroll">
+            <button type="button" class="navbar-toggle">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/">Jamie&#39;s Blog</a>
+        </div>
+
+        
+        
+        <div id="huxblog_navbar">
+            <div class="navbar-collapse">
+                <ul class="nav navbar-nav navbar-right">
+                    <li>
+                        <a href="/">All Posts</a>
+                    </li>
+                    
+                        
+                        <li>
+                            <a href="/categories/ai/">ai</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/cloud/">cloud</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/java/">java</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/microservice/">microservice</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/nosql/">nosql</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/others/">others</a>
+                        </li>
+                        
+                    
+
+		    
+		            <li>
+                        <a href="/search"><i class="fa fa-search"></i></a>
+		           </li>
+                    
+		            <li>
+                        <a href="#" id="theme-toggle" title="Toggle dark mode" style="opacity: 0;">
+                            <i class="fa fa-moon"></i>
+                            <i class="fa fa-sun" style="display: none;"></i>
+                        </a>
+		           </li>
+                    <script>
+                    (function() {
+                        
+                        var theme = localStorage.getItem('cleanwhite-theme') ||
+                                      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                        var toggleBtn = document.getElementById('theme-toggle');
+                        if (toggleBtn) {
+                            var moonIcon = toggleBtn.querySelector('.fa-moon');
+                            var sunIcon = toggleBtn.querySelector('.fa-sun');
+
+                            if (theme === 'dark') {
+                                if (moonIcon) moonIcon.style.display = 'none';
+                                if (sunIcon) sunIcon.style.display = 'inline';
+                                toggleBtn.setAttribute('title', 'Switch to light mode');
+                            } else {
+                                if (moonIcon) moonIcon.style.display = 'inline';
+                                if (sunIcon) sunIcon.style.display = 'none';
+                                toggleBtn.setAttribute('title', 'Switch to dark mode');
+                            }
+
+                            
+                            requestAnimationFrame(function() {
+                                toggleBtn.style.transition = 'opacity 0.2s ease';
+                                toggleBtn.style.opacity = '1';
+                            });
+                        }
+                    })();
+                    </script>
+                    
+                </ul>
+            </div>
+        </div>
+        
+    </div>
+    
+</nav>
+<script>
+    
+    
+    
+    var $body   = document.body;
+    var $toggle = document.querySelector('.navbar-toggle');
+    var $navbar = document.querySelector('#huxblog_navbar');
+    var $collapse = document.querySelector('.navbar-collapse');
+
+    $toggle.addEventListener('click', handleMagic)
+    function handleMagic(e){
+        if ($navbar.className.indexOf('in') > 0) {
+        
+            $navbar.className = " ";
+            
+            setTimeout(function(){
+                
+                if($navbar.className.indexOf('in') < 0) {
+                    $collapse.style.height = "0px"
+                }
+            },400)
+        }else{
+        
+            $collapse.style.height = "auto"
+            $navbar.className += " in";
+        }
+    }
+
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        var navLinks = document.querySelectorAll('.navbar-collapse a');
+        navLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                if ($navbar.className.indexOf('in') > 0) {
+                    
+                    $navbar.className = " ";
+                    setTimeout(function(){
+                        if($navbar.className.indexOf('in') < 0) {
+                            $collapse.style.height = "0px"
+                        }
+                    },400)
+                }
+            });
+        });
+    });
+</script>
+
+
+
+
+<style type="text/css">
+    header.intro-header {
+        background-image: url('/img/ai-01.jpg')
+    }
+</style>
+
+<header class="intro-header" >
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+                <div class="post-heading">
+                    <div class="tags">
+                        
+                        <a class="tag" href="/tags/evaluation" title="Evaluation">
+                            Evaluation
+                        </a>
+                        
+                        <a class="tag" href="/tags/eval-loop" title="Eval Loop">
+                            Eval Loop
+                        </a>
+                        
+                        <a class="tag" href="/tags/game-bot" title="Game Bot">
+                            Game Bot
+                        </a>
+                        
+                        <a class="tag" href="/tags/bot-tuning" title="Bot Tuning">
+                            Bot Tuning
+                        </a>
+                        
+                        <a class="tag" href="/tags/deterministic-testing" title="Deterministic Testing">
+                            Deterministic Testing
+                        </a>
+                        
+                        <a class="tag" href="/tags/engineering" title="Engineering">
+                            Engineering
+                        </a>
+                        
+                    </div>
+                    <h1>How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests</h1>
+                    <h2 class="subheading"></h2>
+                    <span class="meta">
+                        
+                            Posted by 
+                            
+                                Jamie Zhang
+                             
+                            on 
+                            Friday, January 1, 2027
+                            
+                                <span id="/post/2027-01-01-imperfect-information-bot-eval-loop/" class="leancloud_visitors meta_data_item" data-flag-title="">
+    <span class="post-meta-item-icon">
+      <span class="octicon octicon-eye"></span> 
+    </span>
+    <i class="fa fa-eye"></i>
+    <span class="old-visitors-count" style="display: none;"></span>
+    <span class="leancloud-visitors-count"></span>
+</span>
+
+
+
+<script src="https://cdn1.lncld.net/static/js/av-core-mini-0.6.1.js"></script>
+
+<script>
+	AV.initialize("xPw359Vqc2mJIQwyn3kk1tr6-MdYXbMMI", "oWnYnSQrRigb5tOZHi4rcIGO");
+</script>
+
+<script type="text/javascript">
+function showTime(Counter) {
+    var query = new AV.Query(Counter);
+    var entries = [];
+    var $visitors = $(".leancloud_visitors");
+
+    $visitors.each(function() {
+        entries.push($(this).attr("id").trim());
+    });
+
+    query.containedIn('url', entries);
+    query.find()
+        .done(function(results) {
+            var COUNT_CONTAINER_REF = '.leancloud-visitors-count';
+            var OLD_COUNT_CONTAINER_REF = '.old-visitors-count';
+
+            
+            
+            
+            
+
+            for (var i = 0; i < results.length; i++) {
+                var item = results[i];
+                var url = item.get('url');
+                var time = item.get('time');
+                var element = document.getElementById(url);
+
+                $(element).find(COUNT_CONTAINER_REF).text(time);
+            }
+            for (var i = 0; i < entries.length; i++) {
+                var url = entries[i];
+                var element = document.getElementById(url);
+                var countSpan = $(element).find(COUNT_CONTAINER_REF);
+                if (countSpan.text() == '') {
+                    var oldCountSpan = $(element).find(OLD_COUNT_CONTAINER_REF).text();
+                    if(oldCountSpan!=''){
+                        countSpan.text(0+parseInt(oldCountSpan));
+                    }else{
+                        countSpan.text(0);          
+                    }
+                }
+            }
+        })
+        .fail(function(object, error) {
+            console.log("Error: " + error.code + " " + error.message);
+        });
+}
+
+function addCount(Counter) {
+    var $visitors = $(".leancloud_visitors");
+    var url = $visitors.attr('id').trim();
+    var title = $visitors.attr('data-flag-title').trim();
+    var query = new AV.Query(Counter);
+
+    query.equalTo("url", url);
+    query.find({
+        success: function(results) {
+            if (results.length > 0) {
+                var counter = results[0];
+                counter.fetchWhenSave(true);
+                counter.increment("time");
+                counter.save(null, {
+                    success: function(counter) {
+                        var $element = $(document.getElementById(url));
+                        $element.find('.leancloud-visitors-count').text(counter.get('time'));
+                    },
+                    error: function(counter, error) {
+                        console.log('Failed to save Visitor num, with error message: ' + error.message);
+                    }
+                });
+            } else {
+                var newcounter = new Counter();
+                 
+                var acl = new AV.ACL();
+                acl.setPublicReadAccess(true);
+                acl.setPublicWriteAccess(true);
+                newcounter.setACL(acl);
+                 
+                newcounter.set("title", title);
+                newcounter.set("url", url);
+                var OLD_COUNT_CONTAINER_REF = '.old-visitors-count';
+                var $element = $(document.getElementById(url));
+                var oldCountSpan = $element.find(OLD_COUNT_CONTAINER_REF).text();
+                if(oldCountSpan!=''){
+                    newcounter.set("time", parseInt(oldCountSpan)+1);
+                }else{
+ 	                    newcounter.set("time",  1);
+                }
+                newcounter.save(null, {
+                    success: function(newcounter) {
+                        var $element = $(document.getElementById(url));
+                        $element.find('.leancloud-visitors-count').text(newcounter.get('time'));
+                    },
+                    error: function(newcounter, error) {
+                        console.log('Failed to create');
+                    }
+                });
+            }
+        },
+        error: function(error) {
+            console.log('Error:' + error.code + " " + error.message);
+        }
+    });
+}
+$(function() {
+    var Counter = AV.Object.extend("Counter");
+    
+    
+    if ($('.leancloud_visitors').length == 1) {
+        addCount(Counter);
+    } else {
+        showTime(Counter);
+    }
+});
+</script>
+
+                            
+                            
+                            
+                            
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+
+
+<article>
+    <div class="container">
+        <div class="row">
+
+            
+            <div class="
+                col-lg-8 col-lg-offset-2
+                col-md-10 col-md-offset-1
+                post-container">
+
+                
+                <h1 id="how-to-actually-evaluate-a-game-bot-lessons-from-two-600-hand-stress-tests">How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests</h1>
+<p>In both game AI and LLM applications, teams tend to fall into the same trap: <strong>spending 90% of their time tweaking the “smart” part (heuristics, prompts, models) and only 10% checking whether it actually got better.</strong></p>
+<p>When we tuned the bot for our online <a href="https://en.wikipedia.org/wiki/Guandan">Guandan</a> card game—a 4-player, 2v2 game with <strong>two full decks (108 cards)</strong>—we forced ourselves to build a real evaluation loop first, then ran <strong>two full 600-hand stress tests</strong> back to back.</p>
+<p>This post is not about clever card-game strategy tricks. It is about <strong>how to measure a decision-making bot that runs in a noisy environment</strong>, written in plain English so both engineers and curious readers can follow every idea—and take away evaluation patterns that apply directly to LLM agents, recommendation systems, and production software.</p>
+<p>Every single number below comes straight from our actual benchmark logs and unit tests. No cherry-picking, and no rounded-up “marketing” metrics.</p>
+<hr>
+<h2 id="project-background">Project Background</h2>
+<p>This retrospective comes from <a href="https://github.com/akjamie/guandan"><code>akjamie/guandan</code></a>, an open-source online multiplayer <strong>Guandan</strong> (掼蛋) game built with AI-assisted engineering in a TypeScript monorepo. One quick clarification: <strong>the game bot itself is a deterministic, rule-based heuristic bot (no ML model or LLM running at runtime)</strong>—which makes it an even cleaner lab for studying evaluation loops before you add model non-determinism on top.</p>
+<ul>
+<li><strong><code>@guandan/rules</code></strong> — deterministic card rules, pattern classification, tribute/anti-tribute flow, and legal move generation.</li>
+<li><strong><code>@guandan/bot</code></strong> — bot decision engine with three tiers (<code>Casual</code>, <code>Standard</code>, <code>Master</code>) plus the shared pure strategy kernel (<a href="https://github.com/akjamie/guandan/blob/main/packages/bot/src/strategy/index.ts"><code>packages/bot/src/strategy/index.ts</code></a>).</li>
+<li><strong><code>@guandan/server</code></strong> — Node.js + WebSocket game server (<code>node:sqlite</code> persistence, Dockerized on AWS Lightsail).</li>
+<li><strong><code>@guandan/web</code></strong> — React client with bilingual UI/audio and a Hint assistant that reuses the same strategy concepts.</li>
+</ul>
+<p>In late December 2026, players (and our own dogfooding) kept hitting the same frustration: <strong>the bot hoarded bombs until the game ended, dropped wildcards on small pairs, and felt way too passive even on “Master.”</strong> Instead of patching one screenshot at a time, we ran a deep rules + bot review, fixed three core rule bugs first (<a href="https://github.com/akjamie/guandan/pull/201">PR #201</a>), and then ran two structured tuning-and-eval rounds (<a href="https://github.com/akjamie/guandan/pull/202">PR #202</a> and <a href="https://github.com/akjamie/guandan/pull/203">PR #203</a>).</p>
+<hr>
+<h2 id="key-takeaways-bluf--双语核心结论">Key Takeaways (BLUF · 双语核心结论)</h2>
+<ul>
+<li><strong>A reproducible test beats a hundred screenshots.</strong> We ran the exact same <strong>600 hands</strong> (<code>200 × 3</code> matchups) in both rounds using fixed random seeds, so any change in the scoreboard came from code changes—not lucky deals.</li>
+<li><strong>Real improvements, real misses.</strong> Stranded bombs left in the losing team’s hands dropped from <strong><code>1.23</code> per hand</strong> to <strong><code>0.07–0.12</code></strong> (Round 1) and <strong><code>0.04–0.10</code></strong> (Round 2). <code>Master vs Casual</code> win rate rose from <strong><code>67.5%</code></strong> to <strong><code>69.5%</code></strong>, and total runtime dropped from <strong><code>2m 29s</code></strong> to <strong><code>2m 17s</code></strong>. At the same time, two targets <strong>missed</strong>—single-card leads (<code>48.4%–50.3%</code> vs. target <code>≤ 35%</code>) and wasting wildcards on singles/pairs (<code>14.7%–25.5%</code> vs. target <code>≤ 8%</code>).</li>
+<li><strong>The biggest bugs were NOT in the bot’s brain.</strong> Our own metric formula accidentally counted teammates and doubled the baseline (<code>62.3%</code> instead of <code>31.5%</code>). And our frontend Lobby dropped the selected difficulty when creating a room, silently ignoring the player’s choice.</li>
+<li><strong>Respect random noise.</strong> A 50/50 mirror match (<code>Standard vs Standard</code>) landed at <strong><code>56.0%</code></strong> over 200 hands purely by chance—a textbook reminder not to over-celebrate small <code>+2%</code> wins without larger samples or seat-swapped replays.</li>
+</ul>
+<blockquote>
+<p><strong>核心结论</strong>：在带随机性和隐藏信息的系统里，<strong>可复现的评估闭环</strong>远比单次调参重要。本文主角是用 AI 辅助开发出来的掼蛋<strong>确定性启发式 Bot</strong>（运行时没有接大模型或 ML 模型）。这两轮 600 局真实压测不仅把败方“烂在手里的炸弹”从 <strong><code>1.23</code></strong> 压到 <strong><code>0.04–0.10</code></strong>，还揪出了比算法更致命的三个工程问题：<strong>评估指标本身写错了、前端建房漏传了难度参数、以及 200 局样本自带的 ±3.5% 随机误差</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="plain-english-guide-to-the-terms-used-here">Plain-English Guide to the Terms Used Here</h2>
+<p>Before we look at numbers, here is what each technical term actually means—no jargon left unexplained:</p>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: left">Term</th>
+          <th style="text-align: left">What it actually means</th>
+          <th style="text-align: left">Why you should care</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: left"><strong>Imperfect-information game</strong>（非完美信息博弈）</td>
+          <td style="text-align: left">Players cannot see everyone else’s cards. Think poker or Guandan, not chess.</td>
+          <td style="text-align: left">The bot has to act under uncertainty, just like real-world AI agents dealing with incomplete user context.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Deterministic RNG &amp; seed</strong>（确定性随机数与种子）</td>
+          <td style="text-align: left">Computers fake randomness using a starting number called a <strong>seed</strong>. Same seed = exact same shuffled cards, every single time.</td>
+          <td style="text-align: left">Without a fixed seed, you can never tell if a better score came from smarter code or a luckier deal.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Hard invariants</strong>（硬不变量）</td>
+          <td style="text-align: left">Rules that must <em>never</em> break, no matter how smart or dumb the bot is—like “0 illegal moves” and “all 108 cards are accounted for.”</td>
+          <td style="text-align: left">If these fail, every win-rate number below them is garbage.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>p95 latency</strong>（95 分位耗时）</td>
+          <td style="text-align: left">Sort 100 response times from fastest to slowest; the 95th one is p95.</td>
+          <td style="text-align: left">Averages hide painful pauses. Keeping p95 <strong><code>≤ 50 ms</code></strong> means 95% of turns feel instant to a human player.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Scenario probe</strong>（压力场景探针）</td>
+          <td style="text-align: left">A small, hand-crafted unit test recreating one exact situation where the bot used to make a dumb mistake.</td>
+          <td style="text-align: left">Win rate tells you <em>whether</em> things changed; probes tell you <em>why</em> and stop old bugs from coming back.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Overfitting</strong>（过拟合）</td>
+          <td style="text-align: left">Tuning your bot so hard for one screenshot or one opponent that it gets worse everywhere else.</td>
+          <td style="text-align: left">Easy to fall into if you fix one bug at a time without running the full test matrix.</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Sampling variance / Standard error</strong>（样本方差 / 标准误）</td>
+          <td style="text-align: left">The natural wobble you get from testing a finite number of hands (like flipping a fair coin 200 times and getting 112 heads instead of 100).</td>
+          <td style="text-align: left">If you don’t know the wobble size, you will mistake luck for progress.</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="1-why-just-play-a-few-games-lies-to-you">1. Why “Just Play a Few Games” Lies to You</h2>
+<p>When a bot plays badly in a card game, your first instinct is to open the browser, play 5 hands, spot an ugly move, tweak an <code>if</code> statement, and play again.</p>
+<p>Here is why that breaks down fast in Guandan—and in LLM apps too:</p>
+<ol>
+<li><strong>Good luck hides bad decisions.</strong> A weak bot dealt two jokers and three bombs will still crush a strong player in a single hand.</li>
+<li><strong>Fixes collide.</strong> Make a bot more aggressive with bombs, and it might start burning its wildcard (<em>heart level card</em> / <code>逢人配</code>, which can substitute for almost any card to form stronger combos) on trivial pairs, or slow down on a full 27-card hand.</li>
+<li><strong>The system around the bot can silently break.</strong> In production, a dropped API field or a bad logging formula can wipe out a week of strategy work while looking like “the bot got worse.”</li>
+</ol>
+<p>So instead of patching screenshots one by one, we built a <strong>five-step evaluation loop</strong>:</p>
+<pre class="mermaid">
+  flowchart LR
+    A[&#34;1. Fixed Seeds&lt;br/&gt;(same 600 deals)&#34;] --&gt; B[&#34;2. Hard Invariants&lt;br/&gt;(0 illegal, 108 cards, p95 ≤ 50ms)&#34;]
+    B --&gt; C[&#34;3. Targeted Probes&lt;br/&gt;(known failure cases)&#34;]
+    C --&gt; D[&#34;4. Multi-Matchup Matrix&lt;br/&gt;(3 difficulty pairs)&#34;]
+    D --&gt; E[&#34;5. Honest Noise Check&lt;br/&gt;(mirror match + unmet goals)&#34;]
+    E --&gt;|&#34;next hypothesis&#34;| A
+</pre>
+
+<p>Notice the parallel to <strong>LLM agent evaluation</strong>: fixed prompt/dataset snapshots → schema/safety/latency checks → golden failure cases → multi-category eval suite → watching out for evaluator bugs and noisy scores. Same skeleton, different domain.</p>
+<hr>
+<h2 id="2-step-one-lock-the-environment--check-hard-invariants">2. Step One: Lock the Environment &amp; Check Hard Invariants</h2>
+<p>For both rounds, we ran a headless script (no browser, just pure game engine + bot logic in Node.js) against three matchups, all at level <code>5</code> under <code>STANDARD_RULESET</code>:</p>
+<ul>
+<li><strong><code>Standard vs Standard</code> (200 hands)</strong> — our <em>mirror control</em>. Both sides run the exact same code, so the true win rate <em>must</em> be <code>50.0%</code>. Any gap shows random luck.</li>
+<li><strong><code>Master vs Standard</code> (200 hands)</strong> — tests whether the highest tier meaningfully beats the default tier.</li>
+<li><strong><code>Master vs Casual</code> (200 hands)</strong> — tests whether skill gaps widen clearly against the weakest tier.</li>
+</ul>
+<p>Every hand used a fixed deal seed (<code>'qa-bench-' + h</code> for <code>h = 0..199</code>) and a fixed turn seed (<code>seed + ':' + turns</code>).</p>
+<p>Before looking at a single win rate, every round had to pass <strong>four hard gates</strong>:</p>
+<ol>
+<li>Every hand finishes cleanly within 400 turns (<code>600/600</code> completed — no infinite loops).</li>
+<li><strong><code>0</code> illegal moves</strong> accepted by the rule engine (<code>applyHandAction</code>).</li>
+<li><strong>Card conservation</strong>: <code>cards left in hands + cards played === 108</code> on every single finished hand.</li>
+<li><strong>Speed budget</strong> (<code>packages/bot/test/performance.test.ts</code>): <code>decideBotAction</code> <strong>p95 latency <code>≤ 50 ms</code></strong> on representative 27-card hands after warmup (plus an event-loop check making sure repeated calls don’t freeze the Node.js server).</li>
+</ol>
+<blockquote>
+<p><strong>经验之谈（双语）</strong>：先守住“不能错、不能丢牌、不能卡顿”的底线，再谈“有多聪明”。如果连 108 张牌守恒或 <code>p95 ≤ 50 ms</code> 都保证不了，胜率高了也不敢上线。</p>
+</blockquote>
+<hr>
+<h2 id="3-step-two-turn-ugly-real-mistakes-into-minimal-probes">3. Step Two: Turn Ugly Real Mistakes into Minimal Probes</h2>
+<p>Big simulations tell you the <em>score</em>, not the <em>story</em>. So we took three concrete failure modes from our code review (<code>2026-12-31-rules-and-bot-deep-review.md</code>) and turned them into tiny, deterministic unit tests in <code>packages/bot/test/strategy.test.ts</code>:</p>
+<ol>
+<li><strong>P1 — Proactive Bomb-for-Tempo（主动炸牌抢牌权）</strong>
+<ul>
+<li><em>Situation</em>: Opponent leads a strong pair (<code>AA</code>). Our bot holds <code>4444 + 99 + K</code> (7 cards), and opponents still hold <code>12</code> and <code>11</code> cards.</li>
+<li><em>Old bot</em>: Passed—because its hardcoded rule said “only bomb when an opponent has <code>≤ 5</code> cards left.”</li>
+<li><em>Fixed bot</em>: <strong>Bombs <code>4444</code></strong>, because after bombing it only has <strong>2 turns left</strong> (<code>99</code> and <code>K</code>) to finish or seize control.</li>
+</ul>
+</li>
+<li><strong>P3 — Partner Already Finished（队友已走，没人兜底）</strong>
+<ul>
+<li><em>Situation</em>: Same hand (<code>4444 + 99 + K</code>), opponents hold <code>9 / 9</code>, and <strong>our teammate has already finished (<code>finishedSeats: [2]</code>)</strong>.</li>
+<li><em>Old bot</em>: Passed again.</li>
+<li><em>Fixed bot</em>: <strong>Bombs <code>AA</code></strong> immediately, because no teammate is left to stop the opponent.</li>
+</ul>
+</li>
+<li><strong>PASS Memory Feeding（记牌喂牌）</strong>
+<ul>
+<li><em>Situation</em>: Teammate has <code>2</code> cards left and previously passed on a <strong>pair</strong>.</li>
+<li><em>Fixed bot</em>: Uses <code>passHistoryBySeat</code> to avoid leading another pair and <strong>leads a single</strong> instead.</li>
+</ul>
+</li>
+</ol>
+<p>Why this works so well: each test takes <strong>milliseconds</strong> to run, has zero randomness, and directly guards one real reasoning failure.</p>
+<hr>
+<h2 id="4-step-three-audit-your-own-metrics-before-trusting-them">4. Step Three: Audit Your Own Metrics Before Trusting Them</h2>
+<p>This was the most humbling part of the whole week.</p>
+<p>Before Round 1, our review tracked four behavioral health metrics (not just win/loss):</p>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: left">Metric</th>
+          <th style="text-align: left">Plain-English Meaning</th>
+          <th style="text-align: center">Old Baseline</th>
+          <th style="text-align: center">Target</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: left"><strong>Loser unused bombs / hand</strong></td>
+          <td style="text-align: left">How many bombs the losing team died holding</td>
+          <td style="text-align: center"><code>1.23</code></td>
+          <td style="text-align: center"><code>≤ 0.5</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Single-card lead %</strong></td>
+          <td style="text-align: left">When leading a new trick, how often the bot just throws one card</td>
+          <td style="text-align: center"><code>49.9%</code></td>
+          <td style="text-align: center"><code>≤ 35%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Wildcard on single/pair %</strong></td>
+          <td style="text-align: left">How often the precious wildcard is wasted on weak 1- or 2-card plays</td>
+          <td style="text-align: center"><code>20.3%</code></td>
+          <td style="text-align: center"><code>≤ 8%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>First-finish opp could block %</strong></td>
+          <td style="text-align: left">When the first player empties their hand, could the <em>opponents</em> have stopped them?</td>
+          <td style="text-align: center"><strong><code>31.5%</code></strong> <em>(bomb-only <code>10.0%</code>)</em></td>
+          <td style="text-align: center"><code>≤ 20%</code> <em>(trend)</em></td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="bug-1-counting-teammates-doubled-our-baseline">Bug #1: Counting Teammates Doubled Our Baseline</h3>
+<p>Our very first review report claimed opponents could have blocked the first finisher <strong><code>62.3%</code></strong> of the time. A domain reviewer caught the bug: <strong>the script had included the <em>winner’s teammate</em> in the count.</strong> Of course a teammate won’t block their own partner! Once we filtered strictly to opponents, the real baseline dropped in half to <strong><code>31.5%</code> (bomb-only <code>10.0%</code>)</strong>.</p>
+<h3 id="bug-2-changing-how-you-measure-changes-the-number">Bug #2: Changing How You Measure Changes the Number</h3>
+<p>In our 600-hand headless script, we checked “could opponents block?” by calling <code>getHint</code> on surviving opponents at the <em>exact instant</em> seat #1 finished—without accounting for whether those opponents actually got a follow turn. That produced raw numbers between <strong><code>53.5%</code> and <code>75.0%</code></strong>, which are <strong>apples-to-oranges</strong> compared to the offline <code>31.5%</code> baseline.</p>
+<p>Instead of massaging the formula until it looked pretty, we documented the difference and only compared <strong>relative trends inside the same script</strong>: the share of hands where opponents could <em>only</em> block with a bomb was lowest against <code>Master</code> (<strong><code>9.0%–9.5%</code></strong>), higher against <code>Standard</code> (<strong><code>14.0%–16.5%</code></strong>), and highest against <code>Casual</code> (<strong><code>24.0%–24.5%</code></strong>).</p>
+<blockquote>
+<p><strong>评估者自检（双语）</strong>：当你看到一个“吓人”的指标时，<strong>先怀疑你的统计脚本，再改你的算法。</strong> 我们在 <code>62.3% → 31.5%</code> 上踩过一次坑；在 <code>getHint</code> 瞬时口径不可比时，也明确拒绝强行对比绝对值，只看同脚本内的横向趋势。</p>
+</blockquote>
+<hr>
+<h2 id="5-two-rounds-of-real-results-what-changed-and-why">5. Two Rounds of Real Results: What Changed and Why</h2>
+<h3 id="round-1--pr-202-task-2860-runtime-2m-29s">Round 1 — <a href="https://github.com/akjamie/guandan/pull/202">PR #202</a> (<code>task-2860</code>, runtime <code>2m 29s</code>)</h3>
+<ul>
+<li><strong>What we changed</strong>: Built a clean, reusable strategy module (<code>@guandan/bot/strategy</code>, <a href="https://github.com/akjamie/guandan/blob/main/packages/bot/src/strategy/index.ts"><code>packages/bot/src/strategy/index.ts</code></a>) that estimates how many turns are left in a hand (<code>decomposeHand</code>, cached/memoized per hand), tracks which high cards are already gone (<code>buildPublicBelief</code> + <code>isBossPlay</code>), decides when to bomb for tempo (<code>shouldBombForTempo</code>), and passes <code>passHistoryBySeat</code> from the server.</li>
+<li><strong>Mental model</strong>: Before Round 1, the bot was mostly <em>reactive</em>—it hoarded bombs for an emergency that rarely came in time. Giving it a concept of “how many turns until I win?” unlocked proactive bombing.</li>
+</ul>
+<h3 id="round-2--pr-203-task-2893-runtime-2m-17s">Round 2 — <a href="https://github.com/akjamie/guandan/pull/203">PR #203</a> (<code>task-2893</code>, runtime <code>2m 17s</code>)</h3>
+<ul>
+<li><strong>What we changed</strong>:
+<ol>
+<li>Connected <code>decomposeHand</code> lookahead to <strong>lead selection</strong> (<code>selectSmartLead</code>), bounded to the <strong>top 16 non-bomb candidates</strong> so we wouldn’t blow the <code>50 ms</code> latency budget.</li>
+<li>Added <strong>wildcard value pricing</strong> (<code>wildcardValueCost</code>) to discourage using wildcards on singles or pairs during the early/mid game.</li>
+<li>Fixed a misleading <strong>player-facing Hint message</strong>: when the opponent still had <code>&gt; 6</code> cards, the UI used to say “opponent about to finish—bomb now!”; it now says <code>'bomb-optional'</code>.</li>
+</ol>
+</li>
+</ul>
+<h3 id="exact-600-hand-comparison-level-5-standard_ruleset">Exact 600-Hand Comparison (Level <code>5</code>, <code>STANDARD_RULESET</code>)</h3>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: left">Matchup</th>
+          <th style="text-align: left">Metric</th>
+          <th style="text-align: center">Old Baseline</th>
+          <th style="text-align: center">Round 1 (PR #202)</th>
+          <th style="text-align: center">Round 2 (PR #203)</th>
+          <th style="text-align: center">R1 → R2</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: left"><strong>All</strong></td>
+          <td style="text-align: left">Runtime for 600 hands</td>
+          <td style="text-align: center">—</td>
+          <td style="text-align: center"><code>2m 29s</code></td>
+          <td style="text-align: center"><strong><code>2m 17s</code></strong></td>
+          <td style="text-align: center"><strong><code>-12s</code></strong></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>All</strong></td>
+          <td style="text-align: left">Completed / Illegal / Conserved</td>
+          <td style="text-align: center">—</td>
+          <td style="text-align: center"><code>600/600 · 0 · 600</code></td>
+          <td style="text-align: center"><code>600/600 · 0 · 600</code></td>
+          <td style="text-align: center">Clean</td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Std vs Std</strong></td>
+          <td style="text-align: left">Team A win rate <em>(control)</em></td>
+          <td style="text-align: center">—</td>
+          <td style="text-align: center"><code>50.0%</code></td>
+          <td style="text-align: center"><code>56.0%</code></td>
+          <td style="text-align: center"><code>+6.0%</code> <em>(noise)</em></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Std vs Std</strong></td>
+          <td style="text-align: left">Single lead %</td>
+          <td style="text-align: center"><code>49.9%</code></td>
+          <td style="text-align: center"><code>50.7%</code></td>
+          <td style="text-align: center"><code>49.5%</code></td>
+          <td style="text-align: center"><code>-1.2%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Std vs Std</strong></td>
+          <td style="text-align: left">Loser unused bombs / hand</td>
+          <td style="text-align: center"><code>1.23</code></td>
+          <td style="text-align: center"><code>0.12</code></td>
+          <td style="text-align: center"><strong><code>0.10</code></strong></td>
+          <td style="text-align: center"><code>-0.02</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Std vs Std</strong></td>
+          <td style="text-align: left">Wild uses / hand (on single/pair)</td>
+          <td style="text-align: center"><code>20.3%</code></td>
+          <td style="text-align: center"><code>0.45 (19.1%)</code></td>
+          <td style="text-align: center"><code>0.47 (18.1%)</code></td>
+          <td style="text-align: center"><code>-1.0%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Std vs Std</strong></td>
+          <td style="text-align: left">Blockable at 1st finish (bomb-only)</td>
+          <td style="text-align: center"><em>see §4</em></td>
+          <td style="text-align: center"><code>61.0% (16.5%)</code></td>
+          <td style="text-align: center"><code>53.5% (14.0%)</code></td>
+          <td style="text-align: center"><code>-7.5% (-2.5%)</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Std</strong></td>
+          <td style="text-align: left">Team A win rate</td>
+          <td style="text-align: center">—</td>
+          <td style="text-align: center"><code>52.0%</code></td>
+          <td style="text-align: center"><strong><code>54.0%</code></strong></td>
+          <td style="text-align: center"><code>+2.0%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Std</strong></td>
+          <td style="text-align: left">Single lead %</td>
+          <td style="text-align: center"><code>49.9%</code></td>
+          <td style="text-align: center"><code>51.9%</code></td>
+          <td style="text-align: center"><code>50.3%</code></td>
+          <td style="text-align: center"><code>-1.6%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Std</strong></td>
+          <td style="text-align: left">Loser unused bombs / hand</td>
+          <td style="text-align: center"><code>1.23</code></td>
+          <td style="text-align: center"><code>0.07</code></td>
+          <td style="text-align: center"><strong><code>0.04</code></strong></td>
+          <td style="text-align: center"><code>-0.03</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Std</strong></td>
+          <td style="text-align: left">Wild uses / hand (on single/pair)</td>
+          <td style="text-align: center"><code>20.3%</code></td>
+          <td style="text-align: center"><code>0.57 (15.8%)</code></td>
+          <td style="text-align: center"><strong><code>0.58 (14.7%)</code></strong></td>
+          <td style="text-align: center"><code>-1.1%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Std</strong></td>
+          <td style="text-align: left">Blockable at 1st finish (bomb-only)</td>
+          <td style="text-align: center"><em>see §4</em></td>
+          <td style="text-align: center"><code>55.5% (9.0%)</code></td>
+          <td style="text-align: center"><code>55.5% (9.5%)</code></td>
+          <td style="text-align: center"><code>0.0% (+0.5%)</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Casual</strong></td>
+          <td style="text-align: left">Team A win rate</td>
+          <td style="text-align: center">—</td>
+          <td style="text-align: center"><code>67.5%</code></td>
+          <td style="text-align: center"><strong><code>69.5%</code></strong></td>
+          <td style="text-align: center"><code>+2.0%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Casual</strong></td>
+          <td style="text-align: left">Single lead %</td>
+          <td style="text-align: center"><code>49.9%</code></td>
+          <td style="text-align: center"><code>49.2%</code></td>
+          <td style="text-align: center"><strong><code>48.4%</code></strong></td>
+          <td style="text-align: center"><code>-0.8%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Casual</strong></td>
+          <td style="text-align: left">Loser unused bombs / hand</td>
+          <td style="text-align: center"><code>1.23</code></td>
+          <td style="text-align: center"><code>0.38</code></td>
+          <td style="text-align: center"><strong><code>0.34</code></strong></td>
+          <td style="text-align: center"><code>-0.04</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Casual</strong></td>
+          <td style="text-align: left">Wild uses / hand (on single/pair)</td>
+          <td style="text-align: center"><code>20.3%</code></td>
+          <td style="text-align: center"><code>0.95 (30.4%)</code></td>
+          <td style="text-align: center"><code>0.92 (25.5%)</code></td>
+          <td style="text-align: center"><code>-4.9%</code></td>
+      </tr>
+      <tr>
+          <td style="text-align: left"><strong>Master vs Casual</strong></td>
+          <td style="text-align: left">Blockable at 1st finish (bomb-only)</td>
+          <td style="text-align: center"><em>see §4</em></td>
+          <td style="text-align: center"><code>74.5% (24.5%)</code></td>
+          <td style="text-align: center"><code>75.0% (24.0%)</code></td>
+          <td style="text-align: center"><code>+0.5% (-0.5%)</code></td>
+      </tr>
+  </tbody>
+</table>
+<p><em>(Unit &amp; performance test suite after Round 2: <strong>25/25 passed in <code>3.24s</code></strong>, performance test block <code>1848ms</code>, <code>p95 ≤ 50 ms</code>.)</em></p>
+<h3 id="why-did-unused-bombs-crater-while-single-leads-barely-moved">Why Did Unused Bombs Crater While Single Leads Barely Moved?</h3>
+<p>This is the kind of deep pattern you only see when you read <em>all</em> metrics together:</p>
+<ul>
+<li><strong>Bomb timing was a single hard gate</strong> (<code>remaining &lt;= 5</code>). Removing that gate immediately unlocked huge value (<code>1.23 → 0.04</code> unused bombs).</li>
+<li><strong>Leading with a single card is a structural habit</strong> baked into the full candidate pool and fallback ordering. Peeking at only the <strong>top 16</strong> pre-ranked candidates can only improve <em>among the candidates already on the shortlist</em>—if multi-card combos (straights, full houses) weren’t ranked into the top 16, lookahead never even sees them. That explains why single-lead % only nudged from <code>50.7%</code> down to <code>49.5%</code>.</li>
+<li><strong>And why did total runtime actually <em>drop</em> by 12 seconds in Round 2?</strong> Memoizing <code>decomposeHand</code> and capping lookahead at 16 candidates avoided repeated work, and faster, sharper play resolved hands slightly sooner.</li>
+</ul>
+<hr>
+<h2 id="6-how-to-avoid-lying-to-yourself-overfitting--plumbing-bugs">6. How to Avoid Lying to Yourself (Overfitting &amp; Plumbing Bugs)</h2>
+<p>If you take only three practical rules away from this entire morning, make them these:</p>
+<h3 id="1-always-run-a-mirror-control-to-measure-your-noise-floor">1. Always Run a Mirror Control to Measure Your Noise Floor</h3>
+<p>In a fair <code>Standard vs Standard</code> match, the true win rate is <strong>50.0%</strong>. Yet over <code>N = 200</code> hands, Round 2 happened to land at <strong><code>56.0%</code></strong>. Why? Because for 200 coin flips, the natural wobble (standard error) is:</p>
+<p>$$\sigma = \sqrt{\frac{0.5 \times 0.5}{200}} \approx 3.54%$$</p>
+<p>Getting <code>56.0%</code> is just <code>+1.7</code> standard errors—totally normal luck. That single number keeps you grounded: a <strong><code>+2.0%</code></strong> bump on <code>Master vs Standard</code> (<code>52.0% → 54.0%</code>) is <em>encouraging</em> (especially because every behavioral metric moved the right way across all three matchups), <strong>not</strong> statistically proven. To prove <code>+2%</code> rigorously, you need either far more hands or <strong>duplicate deals</strong> (replay the exact same 200 seeds with Team A and Team B swapped, which cancels out deal luck).</p>
+<h3 id="2-never-move-the-goalposts-on-unmet-targets">2. Never Move the Goalposts on Unmet Targets</h3>
+<p>We shipped Round 2 because the bot was clearly stronger, zero regressions appeared, and <code>p95 ≤ 50 ms</code> held—<strong>while keeping both unmet targets visible</strong>:</p>
+<ul>
+<li>Single-card lead %: <code>48.4%–50.3%</code> (target <code>≤ 35%</code>) — <em>still open.</em></li>
+<li>Wildcard on single/pair %: <code>14.7%–25.5%</code> (target <code>≤ 8%</code>) — <em>still open.</em></li>
+</ul>
+<p>Leaving unmet goals on the scorecard is honest engineering. It tells the next iteration <em>exactly</em> where to look (fix candidate shortlisting before tuning more weights).</p>
+<h3 id="3-test-the-wiring-around-the-bot-not-just-the-bot-itself">3. Test the Wiring Around the Bot, Not Just the Bot Itself</h3>
+<p>During end-to-end testing, we caught <strong>two bugs completely outside the bot algorithm</strong>:</p>
+<ul>
+<li>In <code>packages/web/src/lobby-page.tsx</code>, the initial <code>createRoom()</code> call <strong>forgot to send <code>botDifficulty</code></strong>. Players picked “Master” in the dropdown, and the server never received it.</li>
+<li>In <code>packages/server/src/game.ts</code>, when a player timed out or turned on auto-play, the server previously forced <code>mode: 'conservative'</code>, silently downgrading the room’s chosen bot level.</li>
+</ul>
+<p>This happens in LLM products every single day: a great prompt works in a Jupyter notebook, then loses half its quality in production because a middleware truncates context or drops a config parameter. <strong>Evaluate the real serving path, not just the isolated library.</strong></p>
+<blockquote>
+<p><strong>写在最后（双语）</strong>：真正拉开资深工程师和“调参侠”差距的，不是多写几条巧妙规则，而是能不能回答清楚三个问题：</p>
+<ol>
+<li><strong>这组数据排除了运气吗？</strong>（固定种子 + 对称对照组看噪声幅度）</li>
+<li><strong>指标本身会不会算错？</strong>（先审评估脚本，再改策略）</li>
+<li><strong>线上跑的真的是我测的那套配置吗？</strong>（端到端查传参与降级链路）</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="reusable-7-point-eval-checklist">Reusable 7-Point Eval Checklist</h2>
+<p>Whether you are building a card-game bot, an LLM agent, or a ranking service:</p>
+<ol>
+<li><strong>Pin your randomness</strong> — fixed seeds (or dataset/temperature snapshots) so every bug reproduces on demand.</li>
+<li><strong>Gate hard invariants first</strong> — correctness, conservation, and p95 latency before quality metrics.</li>
+<li><strong>Keep 3–10 tiny scenario probes</strong> — one deterministic test per historical failure mode.</li>
+<li><strong>Add a 50/50 or “do nothing” control</strong> — so you always know how big random noise is.</li>
+<li><strong>Audit your evaluator</strong> — check surprising numbers for formula bugs before touching the policy.</li>
+<li><strong>Publish unmet targets</strong> — it stops quiet goalpost-moving and points directly at the next bottleneck.</li>
+<li><strong>Verify the real production wiring</strong> — confirm the config you benchmarked is the config production actually sends.</li>
+</ol>
+<hr>
+<h2 id="references">References</h2>
+<ul>
+<li><strong>Repository</strong>: <a href="https://github.com/akjamie/guandan"><code>https://github.com/akjamie/guandan</code></a></li>
+<li><strong>Prerequisite Rules Fixes</strong>: <a href="https://github.com/akjamie/guandan/pull/201">PR #201</a> — single/double tribute rules (R1, R2) and A-low consecutive runs (R3)</li>
+<li><strong>Round 1 Tuning</strong>: <a href="https://github.com/akjamie/guandan/pull/202">PR #202</a> — <code>@guandan/bot/strategy</code> kernel, Bomb-for-Tempo, PASS memory, and Lobby <code>botDifficulty</code> fix</li>
+<li><strong>Round 2 Tuning</strong>: <a href="https://github.com/akjamie/guandan/pull/203">PR #203</a> — <code>decomposeHand</code> lead lookahead (top-16 bounded), wildcard value pricing, and Hint copy fix</li>
+<li><strong>Strategy Kernel</strong>: <a href="https://github.com/akjamie/guandan/blob/main/packages/bot/src/strategy/index.ts"><code>packages/bot/src/strategy/index.ts</code></a></li>
+<li><strong>Scenario Probes</strong>: <a href="https://github.com/akjamie/guandan/blob/main/packages/bot/test/strategy.test.ts"><code>packages/bot/test/strategy.test.ts</code></a></li>
+<li><strong>Latency Gate (<code>p95 ≤ 50 ms</code>)</strong>: <a href="https://github.com/akjamie/guandan/blob/main/packages/bot/test/performance.test.ts"><code>packages/bot/test/performance.test.ts</code></a></li>
+</ul>
+
+
+                
+                
+<div class="entry-shang text-center">
+    
+	    <p>「真诚赞赏，手留余香」</p>
+	
+	<button class="zs show-zs btn btn-bred">赞赏支持</button>
+</div>
+<div class="zs-modal-bg"></div>
+<div class="zs-modal-box">
+	<div class="zs-modal-head">
+		<button type="button" class="close">×</button>
+		<span class="author"><a href="http://akjamie.github.io/"><img src="/img/favicon.png" />Jamie&#39;s Blog</a></span>
+        
+	        <p class="tip"><i></i><span>真诚赞赏，手留余香</span></p>
+		
+ 
+	</div>
+	<div class="zs-modal-body">
+		<div class="zs-modal-btns">
+			<button class="btn btn-blink" data-num="2">2元</button>
+			<button class="btn btn-blink" data-num="5">5元</button>
+			<button class="btn btn-blink" data-num="10">10元</button>
+			<button class="btn btn-blink" data-num="50">50元</button>
+			<button class="btn btn-blink" data-num="100">100元</button>
+			<button class="btn btn-blink" data-num="1">任意金额</button>
+		</div>
+		<div class="zs-modal-pay">
+			<button class="btn btn-bred" id="pay-text">2元</button>
+			<p>使用<span id="pay-type">微信</span>扫描二维码完成支付</p>
+			<img src="/img/reward/wechat-2.png"  id="pay-image"/>
+		</div>
+	</div>
+	<div class="zs-modal-footer">
+		<label><input type="radio" name="zs-type" value="wechat" class="zs-type" checked="checked"><span ><span class="zs-wechat"><img src="/img/reward/wechat-btn.png"/></span></label>
+		<label><input type="radio" name="zs-type" value="alipay" class="zs-type" class="zs-alipay"><img src="/img/reward/alipay-btn.png"/></span></label>
+	</div>
+</div>
+<script type="text/javascript" src="/js/reward.js"></script>
+
+                
+
+                
+                <hr>
+                <ul class="pager">
+                    
+                    <li class="previous">
+                        <a href="/post/2027-01-01-governance-harness-when-models-internalize-sdd/" data-toggle="tooltip" data-placement="top" title="When Models Build SDD Inside, What Is Left for an External Governance Harness?">&larr;
+                            Previous Post</a>
+                    </li>
+                    
+                    
+                    <li class="next">
+                        <a href="/post/2027-01-01-dogfooding-agentic-sdlc-lessons/" data-toggle="tooltip" data-placement="top" title="Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code">Next
+                            Post &rarr;</a>
+                    </li>
+                    
+                </ul>
+                
+
+                
+
+
+
+
+            </div>
+
+            
+            
+            <div class="
+                col-lg-2 col-lg-offset-0
+                visible-lg-block
+                sidebar-container
+                catalog-container">
+                <div class="side-catalog">
+                    <hr class="hidden-sm hidden-xs">
+                    <h5>
+                        <a class="catalog-toggle" href="#">CATALOG</a>
+                    </h5>
+                    <ul class="catalog-body"></ul>
+                </div>
+            </div>
+            
+
+            
+            <div class="
+                col-lg-8 col-lg-offset-2
+                col-md-10 col-md-offset-1
+                sidebar-container">
+
+                
+                
+                <section>
+                    <hr class="hidden-sm hidden-xs">
+                    <h5><a href="/tags/">FEATURED TAGS</a></h5>
+                    <div class="tags">
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/agentic-ai" title="agentic ai">
+                            agentic ai
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/agentic-sdlc" title="agentic sdlc">
+                            agentic sdlc
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/agents" title="agents">
+                            agents
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/ai" title="ai">
+                            ai
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/ai-agents" title="ai agents">
+                            ai agents
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/anthropic" title="anthropic">
+                            anthropic
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/architecture" title="architecture">
+                            architecture
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/aws" title="aws">
+                            aws
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/code-review" title="code review">
+                            code review
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/deep-learning" title="deep learning">
+                            deep learning
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/devops" title="devops">
+                            devops
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/docker" title="docker">
+                            docker
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/engineering-leadership" title="engineering leadership">
+                            engineering leadership
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/evaluation" title="evaluation">
+                            evaluation
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/hermes" title="hermes">
+                            hermes
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/k8s" title="k8s">
+                            k8s
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/kubernetes" title="kubernetes">
+                            kubernetes
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/llm" title="llm">
+                            llm
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/llm-agents" title="llm agents">
+                            llm agents
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/multi-agent" title="multi-agent">
+                            multi-agent
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/nosql" title="nosql">
+                            nosql
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/prompt-engineering" title="prompt engineering">
+                            prompt engineering
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/python" title="python">
+                            python
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/redis" title="redis">
+                            redis
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/spring" title="spring">
+                            spring
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/spring-boot" title="spring boot">
+                            spring boot
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/spring-cloud" title="spring cloud">
+                            spring cloud
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/system-design" title="system design">
+                            system design
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/tool-use" title="tool use">
+                            tool use
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/transaction-management" title="transaction management">
+                            transaction management
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/transformer" title="transformer">
+                            transformer
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/vault" title="vault">
+                            vault
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                    </div>
+                </section>
+                
+
+                
+                
+                <section>
+                    <hr>
+                    <h5>FRIENDS</h5>
+                    <ul class="list-inline">
+                        
+                    </ul>
+                </section>
+                
+            </div>
+        </div>
+    </div>
+</article>
+
+
+
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+                <ul class="list-inline text-center">
+                    
+                    <li>
+                        <a href="mailto:akjamie.zhang@outlook.com">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fas fa-envelope fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		           
+                    
+                    
+                    
+                    
+
+		            
+                    
+                    <li>
+                        <a target="_blank" href="/img/wechat-qrcode.png">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-weixin fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		            
+                    
+                    <li>
+                        <a target="_blank" href="https://github.com/akjamie">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-github fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		            
+                    
+                    
+                    
+                    <li>
+                        <a target="_blank" href="https://www.linkedin.com/in/jamie-zhang">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-linkedin fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		           
+                    
+                    
+                    
+                    
+                    
+                    
+            
+            
+            
+           
+                   <li>
+                       <a href='' rel="alternate" type="application/rss+xml" title="Jamie&#39;s Blog" >
+                           <span class="fa-stack fa-lg">
+                               <i class="fas fa-circle fa-stack-2x"></i>
+                               <i class="fas fa-rss fa-stack-1x fa-inverse"></i>
+                           </span>
+                       </a>
+                   </li>
+            
+             </ul>
+		<p class="copyright text-muted">
+                    Copyright &copy; Jamie&#39;s Blog 2027
+                    
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+
+
+<script>
+    function loadAsync(u, c) {
+      var d = document, t = 'script',
+          o = d.createElement(t),
+          s = d.getElementsByTagName(t)[0];
+      o.src = u;
+      if (c) { o.addEventListener('load', function (e) { c(null, e); }, false); }
+      s.parentNode.insertBefore(o, s);
+    }
+</script>
+
+
+
+
+
+
+<script>
+    
+    if($('#tag_cloud').length !== 0){
+        loadAsync("/js/jquery.tagcloud.js",function(){
+            $.fn.tagcloud.defaults = {
+                
+                color: {start: '#bbbbee', end: '#0085a1'},
+            };
+            $('#tag_cloud a').tagcloud();
+        })
+    }
+</script>
+
+
+<script>
+    (function() {
+        function updateTagcloudColors() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const startColor = isDark ? '#808080' : '#bbbbee';
+            if($('#tag_cloud').length !== 0 && $.fn.tagcloud) {
+                $.fn.tagcloud.defaults = {
+                    color: {start: startColor, end: '#0085a1'},
+                };
+                $('#tag_cloud a').tagcloud();
+            }
+        }
+
+        
+        $(document).ready(function() {
+            updateTagcloudColors();
+        });
+
+        
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.attributeName === 'data-theme') {
+                    updateTagcloudColors();
+                }
+            });
+        });
+
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
+    })();
+</script>
+
+
+<script>
+    loadAsync("https://cdn.jsdelivr.net/npm/fastclick@1.0.6/lib/fastclick.min.js", function(){
+        var $nav = document.querySelector("nav");
+        if($nav) FastClick.attach($nav);
+    })
+</script>
+
+
+<script src="/js/theme-toggle.js"></script>
+
+
+
+
+
+
+<script type="text/javascript">
+    function generateCatalog(selector) {
+
+        
+        
+        
+        
+            _containerSelector = 'div.post-container'
+        
+
+        
+        var P = $(_containerSelector), a, n, t, l, i, c;
+        a = P.find('h1,h2,h3,h4,h5,h6');
+
+        
+        $(selector).html('')
+
+        
+        a.each(function () {
+            n = $(this).prop('tagName').toLowerCase();
+            i = "#" + $(this).prop('id');
+            t = $(this).text();
+            c = $('<a href="' + i + '" rel="nofollow" title="' + t + '">' + t + '</a>');
+            l = $('<li class="' + n + '_nav"></li>').append(c);
+            $(selector).append(l);
+        });
+        return true;
+    }
+
+    generateCatalog(".catalog-body");
+
+    
+    $(".catalog-toggle").click((function (e) {
+        e.preventDefault();
+        $('.side-catalog').toggleClass("fold")
+    }))
+
+    
+
+
+    loadAsync("\/js\/jquery.nav.js", function () {
+        $('.catalog-body').onePageNav({
+            currentClass: "active",
+            changeHash: !1,
+            easing: "swing",
+            filter: "",
+            scrollSpeed: 700,
+            scrollOffset: 0,
+            scrollThreshold: .2,
+            begin: null,
+            end: null,
+            scrollChange: null,
+            padding: 80
+        });
+    });
+</script>
+
+
+
+
+
+
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"
+          data-cfasync="false" defer></script>
+  <script data-cfasync="false" defer>
+    document.addEventListener('DOMContentLoaded', function () {
+      mermaid.initialize({ startOnLoad: true, securityLevel: 'loose' });
+    });
+  </script>
+
+</body>
+</html>

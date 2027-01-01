@@ -3,13 +3,70 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>http://akjamie.github.io/tags/agentic-sdlc/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/categories/ai/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/tags/ai-agents/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/bot-tuning/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/categories/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/code-review/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/deterministic-testing/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/post/2027-01-01-dogfooding-agentic-sdlc-lessons/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/engineering/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/engineering-governance/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/engineering-leadership/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/eval-loop/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/evaluation/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/game-bot/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/governance/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/post/2027-01-01-imperfect-information-bot-eval-loop/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/postmortem/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/post/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/sdd/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/tags/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>http://akjamie.github.io/post/2027-01-01-governance-harness-when-models-internalize-sdd/</loc>
+    <lastmod>2027-01-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/tags/architecture/</loc>
     <lastmod>2026-11-03T00:00:00+00:00</lastmod>
@@ -20,28 +77,13 @@
     <loc>http://akjamie.github.io/post/2026-11-03-autonomous-container-pipeline/</loc>
     <lastmod>2026-11-03T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://akjamie.github.io/categories/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>http://akjamie.github.io/tags/containers/</loc>
     <lastmod>2026-11-03T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/tags/docker/</loc>
     <lastmod>2026-11-03T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://akjamie.github.io/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://akjamie.github.io/post/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://akjamie.github.io/tags/</loc>
-    <lastmod>2026-11-03T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>http://akjamie.github.io/tags/anthropic/</loc>
-    <lastmod>2026-11-02T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://akjamie.github.io/tags/code-review/</loc>
     <lastmod>2026-11-02T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/tags/devops/</loc>
@@ -72,9 +114,6 @@
     <lastmod>2026-08-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/post/2026-08-23-eval-architecture-and-red-teaming-guide/</loc>
-    <lastmod>2026-08-23T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://akjamie.github.io/tags/evaluation/</loc>
     <lastmod>2026-08-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/tags/llm/</loc>
@@ -250,9 +289,6 @@
   </url><url>
     <loc>http://akjamie.github.io/tags/transformer/</loc>
     <lastmod>2026-02-25T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://akjamie.github.io/tags/engineering-leadership/</loc>
-    <lastmod>2026-02-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://akjamie.github.io/tags/software-development/</loc>
     <lastmod>2026-02-23T00:00:00+00:00</lastmod>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Engineering on Jamie&#39;s Blog</title>
+    <link>http://akjamie.github.io/tags/engineering/</link>
+    <description>Recent content in Engineering on Jamie&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://akjamie.github.io/tags/engineering/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests</title>
+      <link>http://akjamie.github.io/post/2027-01-01-imperfect-information-bot-eval-loop/</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <guid>http://akjamie.github.io/post/2027-01-01-imperfect-information-bot-eval-loop/</guid>
+      <description>&lt;h1 id=&#34;how-to-actually-evaluate-a-game-bot-lessons-from-two-600-hand-stress-tests&#34;&gt;How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests&lt;/h1&gt;&#xA;&lt;p&gt;In both game AI and LLM applications, teams tend to fall into the same trap: &lt;strong&gt;spending 90% of their time tweaking the “smart” part (heuristics, prompts, models) and only 10% checking whether it actually got better.&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;When we tuned the bot for our online &lt;a href=&#34;https://en.wikipedia.org/wiki/Guandan&#34;&gt;Guandan&lt;/a&gt; card game—a 4-player, 2v2 game with &lt;strong&gt;two full decks (108 cards)&lt;/strong&gt;—we forced ourselves to build a real evaluation loop first, then ran &lt;strong&gt;two full 600-hand stress tests&lt;/strong&gt; back to back.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

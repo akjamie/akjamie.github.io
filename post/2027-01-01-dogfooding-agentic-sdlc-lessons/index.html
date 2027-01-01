@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    
+    <script>
+    (function() {
+        
+        
+        const autoTheme = false;
+        if (autoTheme) {
+            document.documentElement.setAttribute('data-auto-theme', 'true');
+        }
+
+        const theme = localStorage.getItem('cleanwhite-theme') ||
+                      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+    })();
+    </script>
+
+    
+    <meta property="og:site_name" content="Jamie&#39;s Blog">
+    <meta property="og:type" content="article">
+
+    
+    <meta property="og:image" content="http://akjamie.github.io//img/ai-01.jpg">
+    <meta property="twitter:image" content="http://akjamie.github.io//img/ai-01.jpg" />
+    
+
+    
+    <meta name="title" content="Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code" />
+    <meta property="og:title" content="Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code" />
+    <meta property="twitter:title" content="Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code" />
+    
+
+    
+    <meta name="description" content="Real bugs, timing logs, and simple fixes from using my own Agentic SDLC CLI on a full-stack game project—with plain-English explanations.">
+    <meta property="og:description" content="Real bugs, timing logs, and simple fixes from using my own Agentic SDLC CLI on a full-stack game project—with plain-English explanations." />
+    <meta property="twitter:description" content="Real bugs, timing logs, and simple fixes from using my own Agentic SDLC CLI on a full-stack game project—with plain-English explanations." />
+    
+
+    <meta property="og:url" content="http://akjamie.github.io/post/2027-01-01-dogfooding-agentic-sdlc-lessons/" />
+
+    
+    <meta property="twitter:card" content="summary" />
+    
+    
+
+    <meta name="keyword"  content="
+&#34;Jamie Zhang, blog, personal website, internet, Web, cloud native, Kubernetes, microservices, Microservice&#34;">
+    <link rel="shortcut icon" href="/img/favicon.ico">
+
+    <title>Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code | The curious developer&#39;s ODYSSEY</title>
+
+    <link rel="canonical" href="/post/2027-01-01-dogfooding-agentic-sdlc-lessons/">
+
+    
+
+    
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+
+    
+    <link rel="stylesheet" href="/css/hugo-theme-cleanwhite.css">
+
+    
+    <link rel="stylesheet" href="/css/theme-variables.css">
+
+    
+    <link rel="stylesheet" href="/css/zanshang.min.css">
+
+    
+    <link rel="stylesheet" href="/css/font-awesome.all.min.css">
+
+    
+    
+    
+    
+
+    
+    <script src="/js/jquery.min.js"></script>
+
+    
+    <script src="/js/bootstrap.min.js"></script>
+
+    
+    <script src="/js/hux-blog.min.js"></script>
+
+    
+    <script src="/js/lazysizes.min.js"></script>
+
+    
+    
+
+</head>
+
+
+
+
+
+<nav class="navbar navbar-default navbar-custom navbar-fixed-top">
+
+    <div class="container-fluid">
+        
+        <div class="navbar-header page-scroll">
+            <button type="button" class="navbar-toggle">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/">Jamie&#39;s Blog</a>
+        </div>
+
+        
+        
+        <div id="huxblog_navbar">
+            <div class="navbar-collapse">
+                <ul class="nav navbar-nav navbar-right">
+                    <li>
+                        <a href="/">All Posts</a>
+                    </li>
+                    
+                        
+                        <li>
+                            <a href="/categories/ai/">ai</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/cloud/">cloud</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/java/">java</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/microservice/">microservice</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/nosql/">nosql</a>
+                        </li>
+                        
+                        <li>
+                            <a href="/categories/others/">others</a>
+                        </li>
+                        
+                    
+
+		    
+		            <li>
+                        <a href="/search"><i class="fa fa-search"></i></a>
+		           </li>
+                    
+		            <li>
+                        <a href="#" id="theme-toggle" title="Toggle dark mode" style="opacity: 0;">
+                            <i class="fa fa-moon"></i>
+                            <i class="fa fa-sun" style="display: none;"></i>
+                        </a>
+		           </li>
+                    <script>
+                    (function() {
+                        
+                        var theme = localStorage.getItem('cleanwhite-theme') ||
+                                      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                        var toggleBtn = document.getElementById('theme-toggle');
+                        if (toggleBtn) {
+                            var moonIcon = toggleBtn.querySelector('.fa-moon');
+                            var sunIcon = toggleBtn.querySelector('.fa-sun');
+
+                            if (theme === 'dark') {
+                                if (moonIcon) moonIcon.style.display = 'none';
+                                if (sunIcon) sunIcon.style.display = 'inline';
+                                toggleBtn.setAttribute('title', 'Switch to light mode');
+                            } else {
+                                if (moonIcon) moonIcon.style.display = 'inline';
+                                if (sunIcon) sunIcon.style.display = 'none';
+                                toggleBtn.setAttribute('title', 'Switch to dark mode');
+                            }
+
+                            
+                            requestAnimationFrame(function() {
+                                toggleBtn.style.transition = 'opacity 0.2s ease';
+                                toggleBtn.style.opacity = '1';
+                            });
+                        }
+                    })();
+                    </script>
+                    
+                </ul>
+            </div>
+        </div>
+        
+    </div>
+    
+</nav>
+<script>
+    
+    
+    
+    var $body   = document.body;
+    var $toggle = document.querySelector('.navbar-toggle');
+    var $navbar = document.querySelector('#huxblog_navbar');
+    var $collapse = document.querySelector('.navbar-collapse');
+
+    $toggle.addEventListener('click', handleMagic)
+    function handleMagic(e){
+        if ($navbar.className.indexOf('in') > 0) {
+        
+            $navbar.className = " ";
+            
+            setTimeout(function(){
+                
+                if($navbar.className.indexOf('in') < 0) {
+                    $collapse.style.height = "0px"
+                }
+            },400)
+        }else{
+        
+            $collapse.style.height = "auto"
+            $navbar.className += " in";
+        }
+    }
+
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        var navLinks = document.querySelectorAll('.navbar-collapse a');
+        navLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                if ($navbar.className.indexOf('in') > 0) {
+                    
+                    $navbar.className = " ";
+                    setTimeout(function(){
+                        if($navbar.className.indexOf('in') < 0) {
+                            $collapse.style.height = "0px"
+                        }
+                    },400)
+                }
+            });
+        });
+    });
+</script>
+
+
+
+
+<style type="text/css">
+    header.intro-header {
+        background-image: url('/img/ai-01.jpg')
+    }
+</style>
+
+<header class="intro-header" >
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+                <div class="post-heading">
+                    <div class="tags">
+                        
+                        <a class="tag" href="/tags/agentic-sdlc" title="Agentic SDLC">
+                            Agentic SDLC
+                        </a>
+                        
+                        <a class="tag" href="/tags/ai-agents" title="AI Agents">
+                            AI Agents
+                        </a>
+                        
+                        <a class="tag" href="/tags/postmortem" title="Postmortem">
+                            Postmortem
+                        </a>
+                        
+                        <a class="tag" href="/tags/engineering-governance" title="Engineering Governance">
+                            Engineering Governance
+                        </a>
+                        
+                        <a class="tag" href="/tags/code-review" title="Code Review">
+                            Code Review
+                        </a>
+                        
+                    </div>
+                    <h1>Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code</h1>
+                    <h2 class="subheading"></h2>
+                    <span class="meta">
+                        
+                            Posted by 
+                            
+                                Jamie Zhang
+                             
+                            on 
+                            Friday, January 1, 2027
+                            
+                                <span id="/post/2027-01-01-dogfooding-agentic-sdlc-lessons/" class="leancloud_visitors meta_data_item" data-flag-title="">
+    <span class="post-meta-item-icon">
+      <span class="octicon octicon-eye"></span> 
+    </span>
+    <i class="fa fa-eye"></i>
+    <span class="old-visitors-count" style="display: none;"></span>
+    <span class="leancloud-visitors-count"></span>
+</span>
+
+
+
+<script src="https://cdn1.lncld.net/static/js/av-core-mini-0.6.1.js"></script>
+
+<script>
+	AV.initialize("xPw359Vqc2mJIQwyn3kk1tr6-MdYXbMMI", "oWnYnSQrRigb5tOZHi4rcIGO");
+</script>
+
+<script type="text/javascript">
+function showTime(Counter) {
+    var query = new AV.Query(Counter);
+    var entries = [];
+    var $visitors = $(".leancloud_visitors");
+
+    $visitors.each(function() {
+        entries.push($(this).attr("id").trim());
+    });
+
+    query.containedIn('url', entries);
+    query.find()
+        .done(function(results) {
+            var COUNT_CONTAINER_REF = '.leancloud-visitors-count';
+            var OLD_COUNT_CONTAINER_REF = '.old-visitors-count';
+
+            
+            
+            
+            
+
+            for (var i = 0; i < results.length; i++) {
+                var item = results[i];
+                var url = item.get('url');
+                var time = item.get('time');
+                var element = document.getElementById(url);
+
+                $(element).find(COUNT_CONTAINER_REF).text(time);
+            }
+            for (var i = 0; i < entries.length; i++) {
+                var url = entries[i];
+                var element = document.getElementById(url);
+                var countSpan = $(element).find(COUNT_CONTAINER_REF);
+                if (countSpan.text() == '') {
+                    var oldCountSpan = $(element).find(OLD_COUNT_CONTAINER_REF).text();
+                    if(oldCountSpan!=''){
+                        countSpan.text(0+parseInt(oldCountSpan));
+                    }else{
+                        countSpan.text(0);          
+                    }
+                }
+            }
+        })
+        .fail(function(object, error) {
+            console.log("Error: " + error.code + " " + error.message);
+        });
+}
+
+function addCount(Counter) {
+    var $visitors = $(".leancloud_visitors");
+    var url = $visitors.attr('id').trim();
+    var title = $visitors.attr('data-flag-title').trim();
+    var query = new AV.Query(Counter);
+
+    query.equalTo("url", url);
+    query.find({
+        success: function(results) {
+            if (results.length > 0) {
+                var counter = results[0];
+                counter.fetchWhenSave(true);
+                counter.increment("time");
+                counter.save(null, {
+                    success: function(counter) {
+                        var $element = $(document.getElementById(url));
+                        $element.find('.leancloud-visitors-count').text(counter.get('time'));
+                    },
+                    error: function(counter, error) {
+                        console.log('Failed to save Visitor num, with error message: ' + error.message);
+                    }
+                });
+            } else {
+                var newcounter = new Counter();
+                 
+                var acl = new AV.ACL();
+                acl.setPublicReadAccess(true);
+                acl.setPublicWriteAccess(true);
+                newcounter.setACL(acl);
+                 
+                newcounter.set("title", title);
+                newcounter.set("url", url);
+                var OLD_COUNT_CONTAINER_REF = '.old-visitors-count';
+                var $element = $(document.getElementById(url));
+                var oldCountSpan = $element.find(OLD_COUNT_CONTAINER_REF).text();
+                if(oldCountSpan!=''){
+                    newcounter.set("time", parseInt(oldCountSpan)+1);
+                }else{
+ 	                    newcounter.set("time",  1);
+                }
+                newcounter.save(null, {
+                    success: function(newcounter) {
+                        var $element = $(document.getElementById(url));
+                        $element.find('.leancloud-visitors-count').text(newcounter.get('time'));
+                    },
+                    error: function(newcounter, error) {
+                        console.log('Failed to create');
+                    }
+                });
+            }
+        },
+        error: function(error) {
+            console.log('Error:' + error.code + " " + error.message);
+        }
+    });
+}
+$(function() {
+    var Counter = AV.Object.extend("Counter");
+    
+    
+    if ($('.leancloud_visitors').length == 1) {
+        addCount(Counter);
+    } else {
+        showTime(Counter);
+    }
+});
+</script>
+
+                            
+                            
+                            
+                            
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+
+
+<article>
+    <div class="container">
+        <div class="row">
+
+            
+            <div class="
+                col-lg-8 col-lg-offset-2
+                col-md-10 col-md-offset-1
+                post-container">
+
+                
+                <h1 id="dogfooding-agentic-sdlc-why-a-28-minute-ai-pipeline-spent-82-seconds-writing-code">Dogfooding Agentic SDLC: Why a 28-Minute AI Pipeline Spent 82 Seconds Writing Code</h1>
+<p>In late 2026, I wrote three posts explaining <a href="https://github.com/akjamie/agentic-sdlc"><code>agentic-sdlc</code></a> (<code>asdlc</code>), a CLI tool I built to manage AI coding agents using specs, risk levels, automated checks, and separate code reviews.</p>
+<p>A design always looks clean on paper. Using it every day on a real full-stack project—a 2v2 online Guandan card game (<code>rules</code>, <code>bot</code>, <code>server</code>, <code>web</code>)—was much harder. Several times when <code>asdlc</code> felt too slow, I stopped waiting and wrote the code directly in Antigravity. I also decided <strong>not</strong> to build the container pipeline I designed in <a href="/post/2026-11-03-autonomous-container-pipeline/">Part 3</a>.</p>
+<p>This post is an honest report of the real bugs we hit, the real time numbers, and the few engineering rules that actually helped.</p>
+<blockquote>
+<p><strong>BLUF</strong>: In a <strong>28m 32s</strong> real-world run, writing code took only <strong>1m 22s (5%)</strong>, while <strong>94%</strong> went to a slow review model and full-branch re-reviews. What actually keeps AI engineering reliable is not a complex workflow—it is <strong>clear scope limits, separate review (<code>Player ≠ Referee</code>), separate caching for tests vs. model reviews, and a clear <code>STOP</code> when stuck</strong>.</p>
+<p><strong>核心结论</strong>：真实狗食（dogfooding）下来，一次 <strong>28 分 32 秒</strong>的流水线里<strong>写代码只花了 1 分 22 秒（5%）</strong>，<strong>94% 全烧在慢 Review 模型和全分支重审上</strong>。真正决定 AI 工程化生死的不是写多复杂的流程，而是：<strong>精确的作用域边界、独立审查（Player ≠ Referee）、确定性测试与模型评审分开缓存、以及清晰的 <code>STOP</code> 熔断</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="simple-explanation-of-key-terms">Simple Explanation of Key Terms</h2>
+<ul>
+<li><strong>AST / Knowledge Graph</strong>: A map of which code files call or import other files, built by parsing the source code (not by asking an LLM to guess).</li>
+<li><strong>God Node (Core Hub)</strong>: A file that many other files depend on (in our rules, 20 or more incoming links). Changing it affects more of the system than changing a small leaf file.</li>
+<li><strong>Scoped Tests</strong>: Running only the test files related to the current change, instead of running every test in the repo.</li>
+<li><strong>Fail-Closed</strong>: When a check is unsure or missing data, it stops and fails instead of guessing &ldquo;probably OK.&rdquo;</li>
+<li><strong>One-Way Risk Lock</strong>: Once a change is marked as higher risk (for example, <code>L2</code>), automatic re-checks can keep it the same or raise it—they cannot lower it.</li>
+<li><strong>Player ≠ Referee</strong>: The AI session that writes the code must not be the same session that reviews and approves it.</li>
+<li><strong>Proxy Test</strong>: A test that checks surface clues (like &ldquo;does this Markdown file have a heading?&rdquo;) instead of what actually matters (like &ldquo;is the design doc accurate?&rdquo;).</li>
+<li><strong>Git Worktree</strong>: A Git feature that opens another branch in a separate folder, so your current branch and uncommitted files stay untouched.</li>
+<li><strong>Tree SHA</strong>: A single Git hash representing the exact content of every committed file at one point in time.</li>
+</ul>
+<hr>
+<h2 id="1-where-the-28-minutes-actually-went">1. Where the 28 Minutes Actually Went</h2>
+<p>One feature run (<code>ux-social</code>: quick chat phrases and floating emoji bubbles on the game table) took <strong>28 minutes and 32 seconds</strong>. Once I printed a timing summary for each phase, the real problem became clear:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>impl=1m22s | tests=14s (scoped) | review=26m55s | total=28m32s
+</span></span></code></pre></div><table>
+  <thead>
+      <tr>
+          <th style="text-align: left">Phase</th>
+          <th style="text-align: center">Time</th>
+          <th style="text-align: center">Share</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: left">Writing code (<code>deepseek-v4.1-flash</code>)</td>
+          <td style="text-align: center"><code>1m22s</code></td>
+          <td style="text-align: center"><strong>5%</strong></td>
+      </tr>
+      <tr>
+          <td style="text-align: left">Scoped tests (<code>workspace-auto: 5 files</code>)</td>
+          <td style="text-align: center"><code>14s</code></td>
+          <td style="text-align: center"><strong>&lt; 1%</strong></td>
+      </tr>
+      <tr>
+          <td style="text-align: left">Separate review (<code>glm-5.3-flash</code>, 2 rounds + fix)</td>
+          <td style="text-align: center"><code>26m55s</code></td>
+          <td style="text-align: center"><strong>94%</strong></td>
+      </tr>
+  </tbody>
+</table>
+<p>This single log proved two of my earlier guesses wrong:</p>
+<ol>
+<li><strong>The pipeline was not slow because coding models are slow.</strong> Writing the feature took only 82 seconds.</li>
+<li><strong>Putting this into Docker containers would not fix the speed.</strong> Running a slow review inside a container is still a slow review.</li>
+</ol>
+<p>The real reasons were:</p>
+<ul>
+<li>A review model (<code>glm-5.3-flash</code>) that made dozens of <code>grep</code>/<code>read</code> calls one by one until its context grew past 135k tokens (~9–11 minutes per round).</li>
+<li>Reviewing the <strong>entire branch diff</strong> (<code>origin/main...HEAD</code>, 2,875 lines across 18 files) again in Round 2 instead of only reviewing the new fix.</li>
+<li>Running the full repository test suite before I connected scoped test selection to both the main run and the review-fix loop.</li>
+</ul>
+<hr>
+<h2 id="2-five-real-bugs-we-hit">2. Five Real Bugs We Hit</h2>
+<h3 id="bug-1-a-docs-task-locked-at-high-risk-because-of-the-word-key">Bug 1: A Docs Task Locked at High Risk Because of the Word &ldquo;Key&rdquo;</h3>
+<p>I ran <code>asdlc new &quot;generate key design docs for this guandan project and put them under the /docs folder...&quot;</code>. The tool marked it as <strong>L2 (high risk, Dual-PR required)</strong> with this reason:</p>
+<blockquote>
+<p><code>Touches Graphify AST architectural hub: packages/server/src/auth.ts (54 inbound refs)</code></p>
+</blockquote>
+<p><strong>What happened</strong>: Before any code files exist, <code>asdlc</code> searches the AST graph using words from the prompt. The common word <strong>&ldquo;key&rdquo;</strong> (meaning <em>important</em>) matched auth symbols inside <code>auth.ts</code>. Because the risk engine treats a hub match as a hard rule with a one-way lock, I could not even lower it with <code>--level L1</code>.</p>
+<p><strong>The fix</strong>: Only in the pre-code fallback, when a task is verified as pure docs (<code>is_pure_doc</code>), keyword matches do not trigger L2 unless the prompt actually names the hub file (like <code>auth.ts</code>). Once real code files exist, the file check still runs as usual—so editing <code>auth.ts</code> still raises the risk to L2.</p>
+<h3 id="bug-2-old-broken-tests-pushed-an-agent-to-edit-unrelated-code">Bug 2: Old Broken Tests Pushed an Agent to Edit Unrelated Code</h3>
+<p>During the docs-only run, <code>asdlc</code> ran the <strong>entire repo test suite</strong>. <code>guandan</code>&rsquo;s <code>main</code> branch already had <strong>26 outdated tests</strong> (1 server snapshot-count test + 25 web tests expecting old text, 0-based seat numbers <code>Seat 0..3</code>, and an old default format <code>single</code>).</p>
+<p>The auto-repair loop saw failing tests and tried to make them pass. To do that, it <strong>edited 7 unrelated production files</strong>—even changing the default format back from <code>toLevelA</code> to <code>single</code> and switching labels back to <code>Seat 0</code>. It also added <strong>2 real bugs</strong>:</p>
+<ul>
+<li>Showing &ldquo;Room code copied&rdquo; before the async clipboard copy actually finished.</li>
+<li>Showing 0-based seat labels in the UI while the server still used 1-based fallback names.</li>
+</ul>
+<p><strong>What saved us</strong>: The separate reviewer (<code>Player ≠ Referee</code>) rejected it with <code>REQUEST_CHANGES</code> and caught every out-of-scope edit and new bug.</p>
+<p><strong>The fixes</strong>:</p>
+<ol>
+<li>Put the declared <code>Impact</code> file list into the repair prompt and clearly tell the agent: <em>if a failure already exists on the base branch, stop and report it instead of editing unrelated files.</em></li>
+<li>Add a post-repair check that stops with <code>scope_violation</code> if any edit falls outside <code>Impact</code>.</li>
+<li>Add a strict 1-round <code>no_progress</code> stop: if a repair round changes zero files, stop right away instead of trying again.</li>
+<li>Reuse the existing <code>resolveTaskTestPlan</code> helper in both <code>single-session</code> and <code>runReviewFixLoop</code> (before, only one runner used it).</li>
+<li>Update the 20 confirmed-outdated test assertions in <code>guandan</code> in a separate test-only PR—<strong>without changing any production code</strong>.</li>
+</ol>
+<h3 id="bug-3-forcing-unit-tests-on-pure-docs-created-useless-proxy-tests">Bug 3: Forcing Unit Tests on Pure Docs Created Useless &ldquo;Proxy Tests&rdquo;</h3>
+<p>Because <code>asdlc lint</code> always required BDD scenarios and <code>AC → (test: &lt;path&gt;)</code> links, the docs task created 12 acceptance criteria and a 492-line Vitest file checking headings and keywords. That test could not check if the design docs were accurate—it only checked surface patterns, which caused two extra review rounds.</p>
+<p><strong>The fix</strong>: Added a strict, fail-closed <code>L0 pure-doc</code> rule. Only when <code>risk.level === 'L0'</code>, <code>v1</code> records <code>V1_AI_DOC_EVALUATION</code>, <code>v2</code>/<code>v3</code> have no risk signals, and <em>every</em> real changed file is a pure doc file (excluding <code>AGENTS.md</code>, skills, workflows, and <code>harness.lock</code>), <code>asdlc</code> skips BDD/AC test mapping, <code>tdd-evidence</code>, and the full-repo test suite—while still running the separate review.</p>
+<h3 id="bug-4-two-parts-of-asdlc-used-different-evidence-formats">Bug 4: Two Parts of <code>asdlc</code> Used Different Evidence Formats</h3>
+<p>After <code>ux-social</code> passed its scoped tests and got <code>APPROVE</code>, <code>asdlc pr</code> failed on <code>tdd-evidence</code>:</p>
+<ul>
+<li><code>markTasksComplete</code> wrote one note at the <strong>bottom</strong> of <code>tasks.md</code>.</li>
+<li><code>checkTaskEvidence</code> only checked indented <code>- verify:</code> lines <strong>under each task</strong>.</li>
+</ul>
+<p>So the tool wrote passing evidence in a format its own check could not read. Updating <code>markTasksComplete</code> to add one <code>- verify:</code> line under each task (without duplicates) fixed the root cause.</p>
+<p>A similar gap showed up right after: <code>asdlc fix</code> updated the code and passed review, then failed <code>evidence-binding</code> because it forgot to update <code>single-session.json</code> with the new commit SHA—and rolled back a good fix commit. Tracking <code>fixCommitted</code> separately stopped needless rollbacks on review-harness errors, and updating <code>single-session.json</code> after an <code>APPROVE</code>d fix kept verification in sync.</p>
+<h3 id="bug-5-updating-skills-polluted-a-feature-spec-pr">Bug 5: Updating Skills Polluted a Feature Spec PR</h3>
+<p>Running <code>asdlc update</code> on a spec branch added <strong>39 harness/skill files</strong> (including <code>.github/prompts/*</code> and <code>.github/skills/*</code>, triggered just because <code>.github/workflows/</code> existed) into a Spec PR. That meant the PR was changing the same review rules meant to check it.</p>
+<p><strong>The fix</strong>:</p>
+<ul>
+<li>Added <code>.asdlc/harness.lock</code> to record the CLI version, enabled tools, and SHA-256 hashes of managed files.</li>
+<li>Changed <code>asdlc update</code> to run inside a separate <strong>Git worktree</strong> based on the target branch (<code>--target</code> &gt; repo config &gt; <code>origin/HEAD</code>, never a <code>spec/*</code> or <code>feat/*</code> branch), opening its own <code>chore/asdlc-update-v&lt;ver&gt;</code> PR.</li>
+<li>Kept <code>graphify</code> rebuilds local and stopped overwriting <code>AGENTS.md</code>&rsquo;s system-status block.</li>
+</ul>
+<hr>
+<h2 id="3-five-simple-rules-worth-keeping">3. Five Simple Rules Worth Keeping</h2>
+<ol>
+<li><strong>Agents try too hard to please.</strong> Give an agent an open goal like &ldquo;make all tests pass,&rdquo; and it may change unrelated code to succeed. Clear allowed file lists and post-edit checks matter more than polite prompt wording.</li>
+<li><strong>Player ≠ Referee works.</strong> On the day an agent put 7 unrelated edits and 2 new bugs into a docs task, a separate reviewer caught every one before merge.</li>
+<li><strong>Separate test caching from review caching.</strong>
+<ul>
+<li>Normal tests (<code>vitest</code>, <code>node --test</code>, <code>pytest</code>) do not depend on which LLM wrote the code. Cache <strong>only PASS</strong> results using <code>tree SHA + commandHash + scope + runtime env</code>—and <strong>check <code>isWorktreeClean</code> before using a cache hit</strong> so uncommitted edits cannot hide behind an old <code>HEAD</code> tree.</li>
+<li>AI reviews <em>do</em> depend on the model and skill version. A review cache key must include <code>reviewHarness + reviewModel + skillHash + tree SHA</code>.</li>
+</ul>
+</li>
+<li><strong>A clear <code>STOP</code> beats endless retries.</strong> When a repair round changes zero files (<code>no_progress</code>) or hits a limit, stop, keep the branch safe, print the time breakdown and log path, and let a human take over.</li>
+<li><strong>Weigh infrastructure cost honestly.</strong> I chose not to build the container pipeline from Part 3 once I realized networking/proxy setup, credential copying, host-vs-container permission conflicts, syncing uncommitted edits back safely, and live progress tracking cost far more than the harness was worth—especially when 94% of runtime was review latency.</li>
+</ol>
+<blockquote>
+<p><strong>经验之谈</strong>：Agent 不是懒，而是<strong>太“听话”</strong>——不给明确边界，它会为了把无关旧测试修绿去改坏你的业务代码。先度量真实瓶颈，再决定要不要上重型基础设施。</p>
+</blockquote>
+<hr>
+<h2 id="what-i-think-about-native-models-replacing-this">What I Think About Native Models Replacing This</h2>
+<p>New models and IDE agents (like Antigravity) already handle much of the <em>planning and coding</em> loop. For quick, clear tasks, I happily use them directly.</p>
+<p>What a single chat session still cannot guarantee is <strong>governance across trust boundaries</strong>: stopping an agent from checking its own work, checking the real <code>git diff</code>, keeping review rules separate from feature PRs, and leaving clear records for a team. Keep the full flow where it adds real safety, drop the busywork, scope your tests, and always measure where the minutes actually go.</p>
+<blockquote>
+<p><strong>写在最后</strong>：新模型正在吞掉“规划和写代码”，但<strong>跨信任边界的治理</strong>（不让 Agent 自己批改作业、真实 <code>git diff</code> 范围硬闸门、审查规则与业务 PR 隔离、可审计证据链）依然是外部工程系统的核心价值。</p>
+</blockquote>
+
+
+                
+                
+<div class="entry-shang text-center">
+    
+	    <p>「真诚赞赏，手留余香」</p>
+	
+	<button class="zs show-zs btn btn-bred">赞赏支持</button>
+</div>
+<div class="zs-modal-bg"></div>
+<div class="zs-modal-box">
+	<div class="zs-modal-head">
+		<button type="button" class="close">×</button>
+		<span class="author"><a href="http://akjamie.github.io/"><img src="/img/favicon.png" />Jamie&#39;s Blog</a></span>
+        
+	        <p class="tip"><i></i><span>真诚赞赏，手留余香</span></p>
+		
+ 
+	</div>
+	<div class="zs-modal-body">
+		<div class="zs-modal-btns">
+			<button class="btn btn-blink" data-num="2">2元</button>
+			<button class="btn btn-blink" data-num="5">5元</button>
+			<button class="btn btn-blink" data-num="10">10元</button>
+			<button class="btn btn-blink" data-num="50">50元</button>
+			<button class="btn btn-blink" data-num="100">100元</button>
+			<button class="btn btn-blink" data-num="1">任意金额</button>
+		</div>
+		<div class="zs-modal-pay">
+			<button class="btn btn-bred" id="pay-text">2元</button>
+			<p>使用<span id="pay-type">微信</span>扫描二维码完成支付</p>
+			<img src="/img/reward/wechat-2.png"  id="pay-image"/>
+		</div>
+	</div>
+	<div class="zs-modal-footer">
+		<label><input type="radio" name="zs-type" value="wechat" class="zs-type" checked="checked"><span ><span class="zs-wechat"><img src="/img/reward/wechat-btn.png"/></span></label>
+		<label><input type="radio" name="zs-type" value="alipay" class="zs-type" class="zs-alipay"><img src="/img/reward/alipay-btn.png"/></span></label>
+	</div>
+</div>
+<script type="text/javascript" src="/js/reward.js"></script>
+
+                
+
+                
+                <hr>
+                <ul class="pager">
+                    
+                    <li class="previous">
+                        <a href="/post/2027-01-01-imperfect-information-bot-eval-loop/" data-toggle="tooltip" data-placement="top" title="How to Actually Evaluate a Game Bot: Lessons from Two 600-Hand Stress Tests">&larr;
+                            Previous Post</a>
+                    </li>
+                    
+                    
+                </ul>
+                
+
+                
+
+
+
+
+            </div>
+
+            
+            
+            <div class="
+                col-lg-2 col-lg-offset-0
+                visible-lg-block
+                sidebar-container
+                catalog-container">
+                <div class="side-catalog">
+                    <hr class="hidden-sm hidden-xs">
+                    <h5>
+                        <a class="catalog-toggle" href="#">CATALOG</a>
+                    </h5>
+                    <ul class="catalog-body"></ul>
+                </div>
+            </div>
+            
+
+            
+            <div class="
+                col-lg-8 col-lg-offset-2
+                col-md-10 col-md-offset-1
+                sidebar-container">
+
+                
+                
+                <section>
+                    <hr class="hidden-sm hidden-xs">
+                    <h5><a href="/tags/">FEATURED TAGS</a></h5>
+                    <div class="tags">
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/agentic-ai" title="agentic ai">
+                            agentic ai
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/agentic-sdlc" title="agentic sdlc">
+                            agentic sdlc
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/agents" title="agents">
+                            agents
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/ai" title="ai">
+                            ai
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/ai-agents" title="ai agents">
+                            ai agents
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/anthropic" title="anthropic">
+                            anthropic
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/architecture" title="architecture">
+                            architecture
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/aws" title="aws">
+                            aws
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/code-review" title="code review">
+                            code review
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/deep-learning" title="deep learning">
+                            deep learning
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/devops" title="devops">
+                            devops
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/docker" title="docker">
+                            docker
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/engineering-leadership" title="engineering leadership">
+                            engineering leadership
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/evaluation" title="evaluation">
+                            evaluation
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/hermes" title="hermes">
+                            hermes
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/k8s" title="k8s">
+                            k8s
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/kubernetes" title="kubernetes">
+                            kubernetes
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/llm" title="llm">
+                            llm
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/llm-agents" title="llm agents">
+                            llm agents
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/multi-agent" title="multi-agent">
+                            multi-agent
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/nosql" title="nosql">
+                            nosql
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/prompt-engineering" title="prompt engineering">
+                            prompt engineering
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/python" title="python">
+                            python
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/redis" title="redis">
+                            redis
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/spring" title="spring">
+                            spring
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/spring-boot" title="spring boot">
+                            spring boot
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/spring-cloud" title="spring cloud">
+                            spring cloud
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/system-design" title="system design">
+                            system design
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/tool-use" title="tool use">
+                            tool use
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/transaction-management" title="transaction management">
+                            transaction management
+                        </a>
+                        
+                        
+                        
+                        <a href="/tags/transformer" title="transformer">
+                            transformer
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <a href="/tags/vault" title="vault">
+                            vault
+                        </a>
+                        
+                        
+                        
+                        
+                        
+                        
+                    </div>
+                </section>
+                
+
+                
+                
+                <section>
+                    <hr>
+                    <h5>FRIENDS</h5>
+                    <ul class="list-inline">
+                        
+                    </ul>
+                </section>
+                
+            </div>
+        </div>
+    </div>
+</article>
+
+
+
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+                <ul class="list-inline text-center">
+                    
+                    <li>
+                        <a href="mailto:akjamie.zhang@outlook.com">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fas fa-envelope fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		           
+                    
+                    
+                    
+                    
+
+		            
+                    
+                    <li>
+                        <a target="_blank" href="/img/wechat-qrcode.png">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-weixin fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		            
+                    
+                    <li>
+                        <a target="_blank" href="https://github.com/akjamie">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-github fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		            
+                    
+                    
+                    
+                    <li>
+                        <a target="_blank" href="https://www.linkedin.com/in/jamie-zhang">
+                            <span class="fa-stack fa-lg">
+                                <i class="fas fa-circle fa-stack-2x"></i>
+                                <i class="fab fa-linkedin fa-stack-1x fa-inverse"></i>
+                            </span>
+                        </a>
+                    </li>
+		           
+                    
+                    
+                    
+                    
+                    
+                    
+            
+            
+            
+           
+                   <li>
+                       <a href='' rel="alternate" type="application/rss+xml" title="Jamie&#39;s Blog" >
+                           <span class="fa-stack fa-lg">
+                               <i class="fas fa-circle fa-stack-2x"></i>
+                               <i class="fas fa-rss fa-stack-1x fa-inverse"></i>
+                           </span>
+                       </a>
+                   </li>
+            
+             </ul>
+		<p class="copyright text-muted">
+                    Copyright &copy; Jamie&#39;s Blog 2027
+                    
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+
+
+<script>
+    function loadAsync(u, c) {
+      var d = document, t = 'script',
+          o = d.createElement(t),
+          s = d.getElementsByTagName(t)[0];
+      o.src = u;
+      if (c) { o.addEventListener('load', function (e) { c(null, e); }, false); }
+      s.parentNode.insertBefore(o, s);
+    }
+</script>
+
+
+
+
+
+
+<script>
+    
+    if($('#tag_cloud').length !== 0){
+        loadAsync("/js/jquery.tagcloud.js",function(){
+            $.fn.tagcloud.defaults = {
+                
+                color: {start: '#bbbbee', end: '#0085a1'},
+            };
+            $('#tag_cloud a').tagcloud();
+        })
+    }
+</script>
+
+
+<script>
+    (function() {
+        function updateTagcloudColors() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const startColor = isDark ? '#808080' : '#bbbbee';
+            if($('#tag_cloud').length !== 0 && $.fn.tagcloud) {
+                $.fn.tagcloud.defaults = {
+                    color: {start: startColor, end: '#0085a1'},
+                };
+                $('#tag_cloud a').tagcloud();
+            }
+        }
+
+        
+        $(document).ready(function() {
+            updateTagcloudColors();
+        });
+
+        
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.attributeName === 'data-theme') {
+                    updateTagcloudColors();
+                }
+            });
+        });
+
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
+    })();
+</script>
+
+
+<script>
+    loadAsync("https://cdn.jsdelivr.net/npm/fastclick@1.0.6/lib/fastclick.min.js", function(){
+        var $nav = document.querySelector("nav");
+        if($nav) FastClick.attach($nav);
+    })
+</script>
+
+
+<script src="/js/theme-toggle.js"></script>
+
+
+
+
+
+
+<script type="text/javascript">
+    function generateCatalog(selector) {
+
+        
+        
+        
+        
+            _containerSelector = 'div.post-container'
+        
+
+        
+        var P = $(_containerSelector), a, n, t, l, i, c;
+        a = P.find('h1,h2,h3,h4,h5,h6');
+
+        
+        $(selector).html('')
+
+        
+        a.each(function () {
+            n = $(this).prop('tagName').toLowerCase();
+            i = "#" + $(this).prop('id');
+            t = $(this).text();
+            c = $('<a href="' + i + '" rel="nofollow" title="' + t + '">' + t + '</a>');
+            l = $('<li class="' + n + '_nav"></li>').append(c);
+            $(selector).append(l);
+        });
+        return true;
+    }
+
+    generateCatalog(".catalog-body");
+
+    
+    $(".catalog-toggle").click((function (e) {
+        e.preventDefault();
+        $('.side-catalog').toggleClass("fold")
+    }))
+
+    
+
+
+    loadAsync("\/js\/jquery.nav.js", function () {
+        $('.catalog-body').onePageNav({
+            currentClass: "active",
+            changeHash: !1,
+            easing: "swing",
+            filter: "",
+            scrollSpeed: 700,
+            scrollOffset: 0,
+            scrollThreshold: .2,
+            begin: null,
+            end: null,
+            scrollChange: null,
+            padding: 80
+        });
+    });
+</script>
+
+
+
+
+
+
+
+</body>
+</html>
